@@ -1,7 +1,5 @@
 # IT Company Task Manager
 
-# IT Company Task Manager
-
 A Django application for managing tasks, roles, and employees in IT projects.  
 **Version:** 1.0
 
