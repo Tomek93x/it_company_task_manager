@@ -7,6 +7,9 @@ from catalog import views
 
 urlpatterns = [
     path("", views.HomeView.as_view(), name="home"),
+    # Kanban board
+    path("board/", views.BoardView.as_view(), name="board"),
+    path("board/move/", views.BoardMoveView.as_view(), name="board_move"),
     # Tasks
     path("tasks/", views.TaskListView.as_view(), name="tasks"),
     path("tasks/new/", views.TaskCreateView.as_view(), name="add_task"),

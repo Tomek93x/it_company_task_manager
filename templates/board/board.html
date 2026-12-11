@@ -1,0 +1,26 @@
+{% extends "layouts/app.html" %}
+{% load icons static %}
+{% block title %}Board{% endblock %}
+{% block heading %}Board{% endblock %}
+{% block subheading %}<p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Drag cards between columns. Done shows the last {{ done_window }} days.</p>{% endblock %}
+{% block actions %}<a href="{% url 'add_task' %}" class="btn btn-primary">{% icon "plus" %} New task</a>{% endblock %}
+{% block content %}
+<form method="get" action="{% url 'board' %}" class="mb-4 flex flex-wrap gap-2"
+      hx-get="{% url 'board' %}" hx-target="#board" hx-swap="outerHTML" hx-trigger="change" hx-push-url="true">
+  <select name="project" class="input w-auto pr-9" aria-label="Project">
+    <option value="">All projects</option>
+    {% for project in projects %}<option value="{{ project.pk }}" {% if current_project == project.pk|stringformat:"s" %}selected{% endif %}>{{ project }}</option>{% endfor %}
+  </select>
+  <select name="assignee" class="input w-auto pr-9" aria-label="Assignee">
+    <option value="">Everyone</option>
+    <option value="me" {% if current_assignee == "me" %}selected{% endif %}>Only me</option>
+    {% for person in people %}<option value="{{ person.pk }}" {% if current_assignee == person.pk|stringformat:"s" %}selected{% endif %}>{{ person }}</option>{% endfor %}
+  </select>
+  <noscript><button class="btn btn-secondary">Filter</button></noscript>
+</form>
+{% include "board/_columns.html" %}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/Sortable.min.js' %}" defer></script>
+<script src="{% static 'js/board.js' %}" defer></script>
+{% endblock %}

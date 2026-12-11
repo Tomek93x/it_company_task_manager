@@ -7,6 +7,7 @@
 </div>
 <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-2" aria-label="Main">
   <a href="{% url 'home' %}" class="nav-link" {% nav_current "home" %}>{% icon "dashboard" "size-5" %} Dashboard</a>
+  <a href="{% url 'board' %}" class="nav-link" {% nav_current "board" %}>{% icon "kanban" "size-5" %} Board</a>
   <a href="{% url 'tasks' %}" class="nav-link" {% nav_current "tasks" "task_detail" "add_task" "task_edit" "task_delete" %}>{% icon "list" "size-5" %} Tasks</a>
   <a href="{% url 'projects' %}" class="nav-link" {% nav_current "projects" "project_detail" "project_create" "project_edit" %}>{% icon "folder" "size-5" %} Projects</a>
   <a href="{% url 'teams' %}" class="nav-link" {% nav_current "teams" "team_detail" "team_create" "team_edit" %}>{% icon "users" "size-5" %} Teams</a>

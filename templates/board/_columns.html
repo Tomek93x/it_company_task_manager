@@ -1,0 +1,22 @@
+{% load icons ui %}
+<div id="board" class="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-4 lg:overflow-visible">
+  {% for column in columns %}
+  <section class="flex w-[85vw] shrink-0 snap-center flex-col rounded-2xl bg-zinc-100/80 sm:w-80 lg:w-auto dark:bg-zinc-900/60" aria-labelledby="col-{{ column.status }}">
+    <header class="flex items-center gap-2 px-4 pt-4 pb-2">
+      <span class="dot dot-{{ column.status }}"></span>
+      <h2 id="col-{{ column.status }}" class="text-sm font-semibold">{{ column.label }}</h2>
+      <span class="badge badge-slate ml-auto tabular-nums" data-count>{{ column.tasks|length }}</span>
+      <a href="{% url 'add_task' %}?status={{ column.status }}" class="btn btn-ghost btn-icon size-7" aria-label="New task in {{ column.label }}">{% icon "plus" %}</a>
+    </header>
+    {# A div, not a form: the cards' own "Move to" buttons must not send the whole column. #}
+    <div class="kanban-column flex min-h-32 flex-1 flex-col gap-2.5 p-3" data-status="{{ column.status }}"
+         hx-post="{% url 'board_move' %}" hx-trigger="moved" hx-swap="none" hx-include="this" hx-disinherit="*">
+      <input type="hidden" name="status" value="{{ column.status }}">
+      {% for task in column.tasks %}
+        {% include "board/_card.html" %}
+      {% endfor %}
+      <p class="kanban-empty {% if column.tasks %}hidden{% endif %} rounded-xl border-2 border-dashed border-zinc-200 py-8 text-center text-xs text-zinc-400 dark:border-zinc-800">Drop tasks here</p>
+    </div>
+  </section>
+  {% endfor %}
+</div>

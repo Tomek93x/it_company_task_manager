@@ -1,3 +1,4 @@
+from catalog.views.board import BoardMoveView, BoardView
 from catalog.views.home import HomeView
 from catalog.views.people import (
     AddLabelView,
@@ -40,6 +41,8 @@ __all__ = [
     "AttachmentDeleteView",
     "AttachmentDownloadView",
     "AttachmentUploadView",
+    "BoardMoveView",
+    "BoardView",
     "HomeView",
     "ProjectCreateView",
     "ProjectDetailView",

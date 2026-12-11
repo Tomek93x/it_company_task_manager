@@ -4,6 +4,7 @@
 {% block heading %}Tasks{% endblock %}
 {% block subheading %}<p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Search, filter and sort every task in the company.</p>{% endblock %}
 {% block actions %}
+  <a href="{% url 'board' %}" class="btn btn-secondary">{% icon "kanban" %} Board</a>
   <a href="{% url 'add_task' %}" class="btn btn-primary">{% icon "plus" %} New task</a>
 {% endblock %}
 {% block content %}

@@ -118,3 +118,18 @@ def test_project_and_team_detail(admin_client):
 
     assert_constant_queries(admin_client, project.get_absolute_url(), rows)
     assert_constant_queries(admin_client, team.get_absolute_url(), rows)
+
+
+def test_board(admin_client):
+    from catalog.tests.factories import LabelFactory, ProjectFactory
+
+    def rows(n):
+        for i in range(n):
+            TaskFactory(
+                status=["todo", "in_progress", "review", "done"][i % 4],
+                project=ProjectFactory(),
+                assignees=WorkerFactory.create_batch(2),
+                labels=[LabelFactory()],
+            )
+
+    assert_constant_queries(admin_client, reverse("board"), rows)

@@ -1,0 +1,25 @@
+{% load icons ui %}
+<article class="kanban-card group relative cursor-grab rounded-xl border border-zinc-200 bg-white p-3.5 shadow-sm transition hover:border-brand-300 hover:shadow-md active:cursor-grabbing dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-brand-700" data-id="{{ task.pk }}">
+  <input type="hidden" name="order" value="{{ task.pk }}">
+  <div class="flex items-start gap-2">
+    <a href="{{ task.get_absolute_url }}" class="flex-1 text-sm leading-snug font-medium after:absolute after:inset-0 hover:text-brand-600 dark:hover:text-brand-300">{{ task.name }}</a>
+    <details class="relative z-10" data-dropdown>
+      <summary class="btn btn-ghost btn-icon -mt-1 -mr-1 size-7 list-none opacity-60 group-hover:opacity-100" aria-label="Move {{ task.name }}">{% icon "arrow-right" "size-3.5" %}</summary>
+      <div class="absolute right-0 z-20 mt-1 w-40 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg animate-fade-in dark:border-zinc-700 dark:bg-zinc-900">
+        <p class="px-2.5 py-1 text-[11px] font-semibold tracking-wide text-zinc-400 uppercase">Move to</p>
+        {% for value, label in task.Status.choices %}{% if value != task.status %}
+        <button type="button" class="w-full rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                hx-post="{% url 'board_move' %}" hx-vals='{"status": "{{ value }}", "order": "{{ task.pk }}"}' hx-swap="none"
+                data-move-to="{{ value }}">{{ label }}</button>
+        {% endif %}{% endfor %}
+      </div>
+    </details>
+  </div>
+  {% if task.labels.all %}<div class="mt-2 flex flex-wrap gap-1">{% for label in task.labels.all %}{% label_badge label %}{% endfor %}</div>{% endif %}
+  <div class="mt-3 flex items-center gap-1.5">
+    {% priority_badge task %} {% deadline_badge task %}
+    {% if task.comment_count %}<span class="inline-flex items-center gap-0.5 text-xs text-zinc-400">{% icon "message" "size-3" %}{{ task.comment_count }}</span>{% endif %}
+    <span class="ml-auto">{% include "components/avatars.html" with people=task.assignees.all %}</span>
+  </div>
+  {% if task.project %}<p class="mt-2 truncate text-xs text-zinc-400">{{ task.project }}</p>{% endif %}
+</article>
