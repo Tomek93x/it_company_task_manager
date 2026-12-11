@@ -173,3 +173,12 @@ ACTIVITY_ICON = {
 @register.simple_tag
 def activity_style(activity):
     return ACTIVITY_ICON.get(activity.verb, ACTIVITY_ICON["updated"])
+
+
+@register.filter
+def slice_at(values, index):
+    """values[index] in templates (table views of chart data)."""
+    try:
+        return values[int(index)]
+    except (IndexError, TypeError, ValueError):
+        return ""

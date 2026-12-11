@@ -439,6 +439,10 @@ def _history(task, lead, assignees, created, rng):
             )
         )
     Activity.objects.bulk_create(entries)
+    if task.status == Task.Status.DONE:
+        # Finished when it was moved to Done, not when the demo was loaded.
+        done_at = max(e.created_at for e in entries if e.verb == Activity.Verb.MOVED)
+        Task.objects.filter(pk=task.pk).update(completed_at=done_at)
 
 
 @transaction.atomic

@@ -37,7 +37,7 @@ def make_tasks(n):
         TaskFactory(assignees=WorkerFactory.create_batch(2))
 
 
-def test_home_page(admin_client):
+def test_dashboard(admin_client):
     assert_constant_queries(admin_client, reverse("home"), make_tasks)
 
 
