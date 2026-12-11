@@ -8,6 +8,7 @@ from django.db import transaction
 from django.db.models import Max
 
 from catalog.models import Activity, Attachment, Task, TaskComment
+from notifications import services as notifications
 
 # Fields recorded in the activity log, with their labels.
 TRACKED_FIELDS = {
@@ -173,14 +174,14 @@ def _save(form_or_serializer, **extra):
     return form_or_serializer.save(**extra)  # DRF serializer
 
 
-# Notification hooks (in-app notifications are added in a later step).
+# In-app notifications (notifications.services).
 def _on_assigned(task, actor, new_people):
-    pass
+    notifications.on_assigned(task, actor, new_people)
 
 
 def _on_commented(task, comment):
-    pass
+    notifications.on_commented(task, comment)
 
 
 def _on_status_changed(task, actor, old_status):
-    pass
+    notifications.on_status_changed(task, actor, old_status)

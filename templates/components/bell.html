@@ -1,0 +1,4 @@
+{# Loaded once with the page, then refreshed by HTMX every 30 seconds. #}
+<div id="bell" hx-get="{% url 'notifications_bell' %}" hx-trigger="every 30s, notifications-changed from:body" hx-swap="outerHTML">
+  {% include "notifications/_bell_inner.html" with unread=0 latest=None lazy=True %}
+</div>

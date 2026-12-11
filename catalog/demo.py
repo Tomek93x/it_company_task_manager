@@ -392,7 +392,33 @@ def seed():
         assignees = rng.sample(members, k=min(len(members), rng.randint(1, 2)))
         task.assignees.set(assignees)
         _history(task, team.leader, assignees, created, rng)
+    _notifications(people["demo"])
     return True
+
+
+def _notifications(demo_user):
+    """A few unread notifications, so the bell has something to show."""
+    from notifications.models import Notification
+    from notifications.tasks import send_deadline_reminders
+
+    send_deadline_reminders()
+    comments = (
+        TaskComment.objects.filter(task__created_by=demo_user)
+        .exclude(author=demo_user)
+        .select_related("author", "task")
+        .order_by("-created")[:3]
+    )
+    Notification.objects.bulk_create(
+        Notification(
+            recipient=demo_user,
+            actor=comment.author,
+            kind=Notification.Kind.COMMENT,
+            task=comment.task,
+            message=f"{comment.author} commented on “{comment.task.name}”",
+            created_at=comment.created,
+        )
+        for comment in comments
+    )
 
 
 def _history(task, lead, assignees, created, rng):

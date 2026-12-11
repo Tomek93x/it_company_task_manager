@@ -1,0 +1,9 @@
+{% load icons %}
+<span class="flex size-7 shrink-0 items-center justify-center rounded-full
+  {% if n.kind == 'overdue' %}bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-400
+  {% elif n.kind == 'due_soon' %}bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300
+  {% elif n.kind == 'comment' %}bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300
+  {% elif n.kind == 'status' %}bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300
+  {% else %}bg-brand-100 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300{% endif %}">
+  {% if n.kind == 'overdue' %}{% icon "alert" "size-3.5" %}{% elif n.kind == 'due_soon' %}{% icon "clock" "size-3.5" %}{% elif n.kind == 'comment' %}{% icon "message" "size-3.5" %}{% elif n.kind == 'status' %}{% icon "arrow-right" "size-3.5" %}{% else %}{% icon "user" "size-3.5" %}{% endif %}
+</span>

@@ -13,6 +13,7 @@
   <a href="{% url 'teams' %}" class="nav-link" {% nav_current "teams" "team_detail" "team_create" "team_edit" %}>{% icon "users" "size-5" %} Teams</a>
   <a href="{% url 'workers' %}" class="nav-link" {% nav_current "workers" "worker_detail" "add_worker" %}>{% icon "user" "size-5" %} People</a>
   <p class="px-3 pt-5 pb-1 text-xs font-semibold tracking-wide text-zinc-400 uppercase">More</p>
+  <a href="{% url 'notifications' %}" class="nav-link" {% nav_current "notifications" %}>{% icon "bell" "size-5" %} Notifications</a>
   {% if user.is_admin %}
   <a href="{% url 'settings' %}" class="nav-link" {% nav_current "settings" "add_position" "add_task_type" "add_label" %}>{% icon "settings" "size-5" %} Settings</a>
   {% endif %}

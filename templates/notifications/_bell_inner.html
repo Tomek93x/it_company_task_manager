@@ -1,0 +1,34 @@
+{% load icons %}
+<details class="relative" data-dropdown {% if lazy %}hx-get="{% url 'notifications_bell' %}" hx-trigger="load" hx-target="#bell" hx-swap="outerHTML"{% endif %}>
+  <summary class="btn btn-ghost btn-icon relative list-none" aria-label="Notifications{% if unread %}, {{ unread }} unread{% endif %}">
+    {% icon "bell" "size-5" %}
+    {% if unread %}<span class="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] leading-4 font-semibold text-white ring-2 ring-white animate-pop dark:ring-zinc-950">{{ unread|stringformat:"d" }}</span>{% endif %}
+  </summary>
+  <div class="absolute right-0 z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl animate-slide-up dark:border-zinc-700 dark:bg-zinc-900">
+    <div class="flex items-center justify-between border-b border-zinc-100 px-4 py-3 dark:border-zinc-800">
+      <p class="text-sm font-semibold">Notifications</p>
+      {% if unread %}
+      <form method="post" action="{% url 'notifications_read_all' %}" hx-post="{% url 'notifications_read_all' %}" hx-target="#bell" hx-swap="outerHTML">
+        {% csrf_token %}<button class="text-xs font-medium text-brand-600 hover:underline dark:text-brand-300">Mark all read</button>
+      </form>
+      {% endif %}
+    </div>
+    <ul class="max-h-96 divide-y divide-zinc-100 overflow-y-auto dark:divide-zinc-800">
+      {% if latest is None %}
+        {% for i in "123" %}<li class="flex gap-3 px-4 py-3"><span class="skeleton size-7 shrink-0 rounded-full"></span><span class="flex-1 space-y-2"><span class="skeleton block h-3 w-4/5"></span><span class="skeleton block h-2.5 w-1/3"></span></span></li>{% endfor %}
+      {% else %}
+      {% for n in latest %}
+      <li><a href="{% url 'notification_open' n.pk %}" class="flex gap-3 px-4 py-3 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800/50 {% if not n.is_read %}bg-brand-50/50 dark:bg-brand-500/5{% endif %}">
+        {% include "notifications/_icon.html" %}
+        <span class="min-w-0 flex-1"><span class="block {% if not n.is_read %}font-medium{% else %}text-zinc-600 dark:text-zinc-400{% endif %}">{{ n.message }}</span>
+        <time class="text-xs text-zinc-400" datetime="{{ n.created_at|date:'c' }}">{{ n.created_at|timesince }} ago</time></span>
+        {% if not n.is_read %}<span class="mt-1.5 size-2 shrink-0 rounded-full bg-brand-500" aria-label="unread"></span>{% endif %}
+      </a></li>
+      {% empty %}
+      <li class="px-4 py-10 text-center text-sm text-zinc-500">{% icon "inbox" "mx-auto mb-2 size-6 text-zinc-300" %}You are all caught up.</li>
+      {% endfor %}
+      {% endif %}
+    </ul>
+    <a href="{% url 'notifications' %}" class="block border-t border-zinc-100 px-4 py-2.5 text-center text-sm font-medium text-brand-600 hover:bg-zinc-50 dark:border-zinc-800 dark:text-brand-300 dark:hover:bg-zinc-800/50">See all</a>
+  </div>
+</details>

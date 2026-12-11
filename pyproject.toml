@@ -42,7 +42,7 @@ addopts = "--strict-markers -p no:cacheprovider"
 filterwarnings = ["ignore:No directory at:UserWarning"]
 
 [tool.coverage.run]
-source = ["catalog", "core", "it_company_task_manager"]
+source = ["catalog", "core", "notifications", "it_company_task_manager"]
 branch = true
 relative_files = true
 omit = ["*/migrations/*", "*/tests/*", "*/asgi.py", "*/wsgi.py"]

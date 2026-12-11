@@ -26,7 +26,7 @@
     <div class="flex-1 sm:hidden"><a href="{% url 'home' %}" class="font-semibold">Task Manager</a></div>
     <div class="ml-auto flex items-center gap-1">
       <a href="{% url 'tasks' %}" class="btn btn-ghost btn-icon sm:hidden" aria-label="Search">{% icon "search" "size-5" %}</a>
-      {% block topbar_extra %}{% endblock %}
+      {% block topbar_extra %}{% include "components/bell.html" %}{% endblock %}
       <button type="button" class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Toggle dark mode">
         <span class="dark:hidden">{% icon "moon" "size-5" %}</span><span class="hidden dark:inline">{% icon "sun" "size-5" %}</span>
       </button>

@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import dj_database_url
+from celery.schedules import crontab
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -48,6 +49,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "core",
     "catalog",
+    "notifications",
 ]
 
 MIDDLEWARE = [
@@ -143,6 +145,31 @@ ATTACHMENT_EXTENSIONS = [
     "pdf", "png", "jpg", "jpeg", "gif", "webp", "txt", "md", "csv", "log", "json",
     "zip", "docx", "xlsx", "pptx", "odt", "ods",
 ]  # fmt: skip
+
+# Celery: Redis as the broker (a free database number on the shared Redis).
+REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
+CELERY_BROKER_URL = REDIS_URL
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_WORKER_HIJACK_ROOT_LOGGER = False
+# Without a broker (tests, a laptop without Redis) tasks run in the caller.
+CELERY_TASK_ALWAYS_EAGER = TESTING or env_bool("CELERY_TASK_ALWAYS_EAGER")
+CELERY_BEAT_SCHEDULE = {
+    "deadline-reminders": {
+        "task": "notifications.tasks.send_deadline_reminders",
+        "schedule": crontab(minute=5),
+    },
+    "purge-notifications": {
+        "task": "notifications.tasks.purge_old_notifications",
+        "schedule": crontab(hour=4, minute=10),
+    },
+}
+if DEMO_ENABLED:
+    CELERY_BEAT_SCHEDULE["reset-demo"] = {
+        "task": "notifications.tasks.reset_demo_data",
+        "schedule": crontab(hour=3, minute=30),
+    }
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"

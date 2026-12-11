@@ -133,3 +133,23 @@ def test_board(admin_client):
             )
 
     assert_constant_queries(admin_client, reverse("board"), rows)
+
+
+def test_notifications_bell_and_list(client):
+    from notifications.models import Notification
+
+    user = WorkerFactory(username="reader")
+    client.force_login(user)
+
+    def rows(n):
+        for _ in range(n):
+            Notification.objects.create(
+                recipient=user,
+                actor=WorkerFactory(),
+                kind="assigned",
+                message="m",
+                task=TaskFactory(),
+            )
+
+    assert_constant_queries(client, reverse("notifications"), rows)
+    assert_constant_queries(client, reverse("notifications_bell"), rows)

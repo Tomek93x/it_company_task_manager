@@ -1,29 +1,48 @@
-# Local development: PostgreSQL, migrations, demo data and the dev server
-# with code reload. http://localhost:8000
+# Local development: PostgreSQL, Redis, Celery worker and beat, migrations,
+# demo data and the dev server with code reload. http://localhost:8000
+# (WEB_PORT=18000 docker compose up if port 8000 is taken).
+x-app: &app
+  build: .
+  volumes:
+    - ./catalog:/app/catalog
+    - ./core:/app/core
+    - ./notifications:/app/notifications
+    - ./it_company_task_manager:/app/it_company_task_manager
+    - ./templates:/app/templates
+    - media:/vol/media
+  environment:
+    DEBUG: "1"
+    DATABASE_URL: postgresql://tasks:tasks@db:5432/tasks
+    REDIS_URL: redis://redis:6379/0
+    ALLOWED_HOSTS: localhost,127.0.0.1,0.0.0.0
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
 services:
   web:
-    build: .
+    <<: *app
     ports:
       - "${WEB_PORT:-8000}:8000"
-    volumes:
-      - ./catalog:/app/catalog
-      - ./core:/app/core
-      - ./it_company_task_manager:/app/it_company_task_manager
-      - ./templates:/app/templates
-      - ./static:/app/static
-      - media:/vol/media
     command: >
       sh -c "python manage.py wait_for_db &&
              python manage.py migrate &&
              python manage.py seed_demo &&
              python manage.py runserver 0.0.0.0:8000"
-    environment: &app-env
-      DEBUG: "1"
-      DATABASE_URL: postgresql://tasks:tasks@db:5432/tasks
-      ALLOWED_HOSTS: localhost,127.0.0.1,0.0.0.0
-    depends_on:
-      db:
-        condition: service_healthy
+
+  worker:
+    <<: *app
+    command: >
+      sh -c "python manage.py wait_for_db --migrated &&
+             celery -A it_company_task_manager worker --loglevel=info --concurrency=2"
+
+  beat:
+    <<: *app
+    command: >
+      sh -c "python manage.py wait_for_db --migrated &&
+             celery -A it_company_task_manager beat --loglevel=info --schedule=/tmp/celerybeat-schedule"
 
   db:
     image: postgres:17-alpine
@@ -35,6 +54,14 @@ services:
       - db-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U tasks -d tasks"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 2s
       timeout: 3s
       retries: 20

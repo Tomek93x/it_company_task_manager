@@ -1,0 +1,30 @@
+{% extends "layouts/app.html" %}
+{% load icons %}
+{% block title %}Notifications{% endblock %}
+{% block heading %}Notifications{% endblock %}
+{% block actions %}
+<form method="post" action="{% url 'notifications_read_all' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-secondary">{% icon "check" %} Mark all read</button></form>
+{% endblock %}
+{% block content %}
+<div class="mb-4 flex gap-1 rounded-xl bg-zinc-100 p-1 text-sm sm:inline-flex dark:bg-zinc-900">
+  <a href="{% url 'notifications' %}" class="rounded-lg px-3 py-1.5 font-medium {% if not request.GET.unread %}bg-white shadow-sm dark:bg-zinc-800{% else %}text-zinc-500{% endif %}">All</a>
+  <a href="?unread=1" class="rounded-lg px-3 py-1.5 font-medium {% if request.GET.unread %}bg-white shadow-sm dark:bg-zinc-800{% else %}text-zinc-500{% endif %}">Unread</a>
+</div>
+<div class="card overflow-hidden">
+  {% if notifications %}
+  <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
+    {% for n in notifications %}
+    <li><a href="{% url 'notification_open' n.pk %}" class="flex items-start gap-3 px-5 py-4 hover:bg-zinc-50 dark:hover:bg-zinc-800/40 {% if not n.is_read %}bg-brand-50/40 dark:bg-brand-500/5{% endif %}">
+      {% include "notifications/_icon.html" %}
+      <div class="min-w-0 flex-1"><p class="text-sm {% if not n.is_read %}font-medium{% endif %}">{{ n.message }}</p>
+        <p class="text-xs text-zinc-500">{{ n.get_kind_display }} · <time datetime="{{ n.created_at|date:'c' }}">{{ n.created_at|timesince }} ago</time></p></div>
+      {% if not n.is_read %}<span class="badge badge-brand">New</span>{% endif %}
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% include "components/pagination.html" %}
+  {% else %}
+  {% include "components/empty_state.html" with icon="bell" title="No notifications" text="You will be told here when someone assigns you a task, comments on it, or a deadline comes close." %}
+  {% endif %}
+</div>
+{% endblock %}

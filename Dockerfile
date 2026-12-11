@@ -11,6 +11,7 @@ COPY --from=assets /src/static/css/app.css ./static/css/app.css
 COPY templates ./templates
 COPY catalog ./catalog
 COPY core ./core
+COPY notifications ./notifications
 RUN npm run build
 
 # --- build: dependencies into a virtualenv (wheels only, no compilers) ---
@@ -45,6 +46,7 @@ COPY manage.py ./
 COPY it_company_task_manager ./it_company_task_manager
 COPY core ./core
 COPY catalog ./catalog
+COPY notifications ./notifications
 COPY templates ./templates
 COPY static ./static
 COPY --from=assets /src/static/css/app.css ./static/css/app.css
