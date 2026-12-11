@@ -47,9 +47,14 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django_filters",
+    "rest_framework",
+    "rest_framework.authtoken",
+    "drf_spectacular",
     "core",
     "catalog",
     "notifications",
+    "api",
 ]
 
 MIDDLEWARE = [
@@ -170,6 +175,44 @@ if DEMO_ENABLED:
         "task": "notifications.tasks.reset_demo_data",
         "schedule": crontab(hour=3, minute=30),
     }
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+        # Swagger UI and the browsable API after logging in (or the demo button).
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 20,
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": os.environ.get("THROTTLE_ANON", "60/hour"),
+        "user": os.environ.get("THROTTLE_USER", "2000/hour"),
+    },
+    # Traefik in front: the client address for throttling is in X-Forwarded-For.
+    "NUM_PROXIES": int(os.environ["NUM_PROXIES"]) if "NUM_PROXIES" in os.environ else None,
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "IT Company Task Manager API",
+    "DESCRIPTION": (
+        "Tasks, projects, teams and notifications. Authenticate with a token "
+        "(`Authorization: Token <key>`, from `POST /api/auth/token/`) or a session."
+    ),
+    "VERSION": "2.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SCHEMA_PATH_PREFIX": "/api/",
+    "ENUM_NAME_OVERRIDES": {
+        "TaskStatusEnum": "catalog.models.Task.Status",
+        "ProjectStatusEnum": "catalog.models.Project.Status",
+    },
+}
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"

@@ -47,6 +47,7 @@ COPY it_company_task_manager ./it_company_task_manager
 COPY core ./core
 COPY catalog ./catalog
 COPY notifications ./notifications
+COPY api ./api
 COPY templates ./templates
 COPY static ./static
 COPY --from=assets /src/static/css/app.css ./static/css/app.css

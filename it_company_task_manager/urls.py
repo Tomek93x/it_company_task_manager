@@ -6,6 +6,7 @@ from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/", include("api.urls")),
     path("notifications/", include("notifications.urls")),
     path("", include("catalog.urls")),
     path("login/", auth_views.LoginView.as_view(template_name="login.html"), name="login"),

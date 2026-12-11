@@ -33,6 +33,10 @@ jobs:
         run: python manage.py makemigrations --check --dry-run
         env:
           DEBUG: "1"
+      - name: OpenAPI schema is valid
+        run: python manage.py spectacular --validate --fail-on-warn --file openapi.yaml
+        env:
+          DEBUG: "1"
 
   test:
     name: Tests (PostgreSQL)
