@@ -62,3 +62,27 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: pytest with coverage (fails under 90%)
         run: pytest --cov --cov-report=term-missing:skip-covered
+
+  image:
+    name: Docker image
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: tasks-smoke
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test (read-only root, non-root user, migrations, seed)
+        run: |
+          docker run -d --name smoke --read-only --tmpfs /tmp -p 8000:8000 \
+            -e DJANGO_SECRET_KEY=smoke -e DATABASE_URL=sqlite:////tmp/db.sqlite3 tasks-smoke
+          for i in $(seq 1 20); do curl -fsS localhost:8000/health/ && break; sleep 1; done
+          docker exec smoke id -u | grep -qx 10001
+          docker exec smoke python manage.py migrate -v0
+          docker exec smoke python manage.py seed_demo
+          curl -fsS localhost:8000/ready/

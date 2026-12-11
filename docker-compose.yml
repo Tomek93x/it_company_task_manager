@@ -1,0 +1,44 @@
+# Local development: PostgreSQL, migrations, demo data and the dev server
+# with code reload. http://localhost:8000
+services:
+  web:
+    build: .
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+    volumes:
+      - ./catalog:/app/catalog
+      - ./core:/app/core
+      - ./it_company_task_manager:/app/it_company_task_manager
+      - ./templates:/app/templates
+      - ./static:/app/static
+      - media:/vol/media
+    command: >
+      sh -c "python manage.py wait_for_db &&
+             python manage.py migrate &&
+             python manage.py seed_demo &&
+             python manage.py runserver 0.0.0.0:8000"
+    environment: &app-env
+      DEBUG: "1"
+      DATABASE_URL: postgresql://tasks:tasks@db:5432/tasks
+      ALLOWED_HOSTS: localhost,127.0.0.1,0.0.0.0
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: tasks
+      POSTGRES_USER: tasks
+      POSTGRES_PASSWORD: tasks
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tasks -d tasks"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:
+  media:
