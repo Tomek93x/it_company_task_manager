@@ -47,21 +47,20 @@ class Worker(AbstractUser):
 
 
 class Task(models.Model):
-    PRIORITY_CHOICES = [
-        ("urgent", "Urgent"),
-        ("high", "High"),
-        ("normal", "Normal"),
-        ("low", "Low"),
-    ]
+    class Priority(models.IntegerChoices):
+        # Stored as numbers so the database orders them by importance.
+        LOW = 1, "Low"
+        NORMAL = 2, "Normal"
+        HIGH = 3, "High"
+        URGENT = 4, "Urgent"
 
     name = models.CharField(max_length=200)
     description = models.TextField()
     deadline = models.DateField()
     is_completed = models.BooleanField(default=False)
-    priority = models.CharField(
-        max_length=10,
-        choices=PRIORITY_CHOICES,
-        default="normal",
+    priority = models.PositiveSmallIntegerField(
+        choices=Priority.choices,
+        default=Priority.NORMAL,
     )
     task_type = models.ForeignKey(
         TaskType,
@@ -77,7 +76,7 @@ class Task(models.Model):
     )
 
     class Meta:
-        ordering = ["deadline", "priority"]
+        ordering = ["deadline", "-priority", "pk"]
         verbose_name = "Task"
         verbose_name_plural = "Tasks"
 

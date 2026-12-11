@@ -54,7 +54,7 @@
                             {% else %}
                                 <span class="badge bg-danger">To do</span>
                             {% endif %}
-                            <span class="ms-2 text-muted">{{ task.priority }}</span>
+                            <span class="ms-2 text-muted">{{ task.get_priority_display }}</span>
                         </li>
                     {% empty %}
                         <li class="list-group-item text-muted">

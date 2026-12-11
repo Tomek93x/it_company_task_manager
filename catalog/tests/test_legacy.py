@@ -37,7 +37,7 @@ class TaskModelTest(TestCase):
     def setUp(self):
         self.type = TaskType.objects.create(name="Bugfix")
         self.task = Task.objects.create(
-            name="Fix bug", deadline="2025-12-01", priority="low", task_type=self.type
+            name="Fix bug", deadline="2025-12-01", priority=Task.Priority.LOW, task_type=self.type
         )
 
     def test_str(self):

@@ -1,5 +1,6 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView, TemplateView
 
@@ -63,21 +64,27 @@ class TaskListView(LoginRequiredMixin, ListView):
     model = Task
     template_name = "task_list.html"
     context_object_name = "tasks"
+    # Only these values reach order_by(): anything else is ignored.
+    SORT_OPTIONS = ("deadline", "-deadline", "priority", "-priority")
+
+    def get_sort(self):
+        sort = self.request.GET.get("sort", "")
+        return sort if sort in self.SORT_OPTIONS else ""
 
     def get_queryset(self):
         qs = super().get_queryset()
         q = self.request.GET.get("q", "")
         if q:
             qs = qs.filter(Q(name__icontains=q) | Q(description__icontains=q))
-        sort = self.request.GET.get("sort", "")
+        sort = self.get_sort()
         if sort:
-            qs = qs.order_by(sort)
+            qs = qs.order_by(sort, "pk")
         return qs
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["q"] = self.request.GET.get("q", "")
-        context["sort"] = self.request.GET.get("sort", "")
+        context["sort"] = self.get_sort()
         return context
 
 
@@ -88,25 +95,17 @@ class TaskDetailView(LoginRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        task = self.get_object()
-        comments = task.comments.select_related("author").order_by("-created")
-        context["comments"] = comments
-
-        if self.request.method == "POST":
-            form = TaskCommentForm(self.request.POST)
-            if form.is_valid():
-                comment = form.save(commit=False)
-                comment.task = task
-                comment.author = self.request.user
-                comment.save()
-                return redirect("task_detail", pk=task.pk)
-        else:
-            form = TaskCommentForm()
-        context["form"] = form
+        context["comments"] = self.object.comments.select_related("author").order_by("-created")
+        context.setdefault("form", TaskCommentForm())
         return context
 
-    def post(self, *args, **kwargs):
-        # Obsługa komentarza przez POST
+    def post(self, request, *args, **kwargs):
         self.object = self.get_object()
-        context = self.get_context_data(object=self.object)
-        return self.render_to_response(context)
+        form = TaskCommentForm(request.POST)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.task = self.object
+            comment.author = request.user
+            comment.save()
+            return redirect("task_detail", pk=self.object.pk)
+        return self.render_to_response(self.get_context_data(form=form))

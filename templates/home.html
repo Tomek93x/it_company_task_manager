@@ -88,7 +88,7 @@
                         <ul class="list-group mb-2">
                             {% for task in tasks %}
                                 <li class="list-group-item">
-                                    {{ task.name }} - {{ task.deadline }} - {{ task.priority }}
+                                    {{ task.name }} - {{ task.deadline }} - {{ task.get_priority_display }}
                                     {% if task.is_completed %} <span class="badge bg-success">Completed</span> {% endif %}
                                 </li>
                             {% empty %}
