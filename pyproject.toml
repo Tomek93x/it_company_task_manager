@@ -1,0 +1,51 @@
+[project]
+name = "it-company-task-manager"
+version = "2.0.0"
+description = "Task manager for an IT company: projects, teams, Kanban, notifications and a REST API."
+requires-python = ">=3.13"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["venv", ".venv", "node_modules", "staticfiles", "media"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",  # pycodestyle, pyflakes
+    "I",            # isort
+    "B",            # bugbear
+    "UP",           # pyupgrade
+    "DJ",           # flake8-django
+    "SIM",          # simplify
+    "C4",           # comprehensions
+    "N",            # pep8-naming
+    "PT",           # pytest style
+    "RUF",
+]
+ignore = [
+    "RUF012",  # Django Meta/class attributes are mutable by design
+]
+
+[tool.ruff.lint.per-file-ignores]
+"*/migrations/*" = ["E501", "RUF"]
+"*/tests/*" = ["PT009", "PT027"]  # the original TestCase-style tests keep self.assert*
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "it_company_task_manager.settings"
+python_files = ["tests.py", "test_*.py"]
+addopts = "--strict-markers -p no:cacheprovider"
+filterwarnings = ["ignore:No directory at:UserWarning"]
+
+[tool.coverage.run]
+source = ["catalog", "it_company_task_manager"]
+branch = true
+relative_files = true
+omit = ["*/migrations/*", "*/tests/*", "*/asgi.py", "*/wsgi.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 90
+
+[tool.ruff.format]
+exclude = ["*/migrations/*"]

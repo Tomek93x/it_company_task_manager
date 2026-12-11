@@ -1,27 +1,27 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.views.generic import TemplateView, ListView, DetailView, CreateView
-from django.urls import reverse_lazy
 from django.db.models import Q
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, DetailView, ListView, TemplateView
 
-from .models import Worker, Position, Task, TaskType
-from .forms import WorkerForm, PositionForm, TaskTypeForm, TaskForm, TaskCommentForm
+from .forms import PositionForm, TaskCommentForm, TaskForm, TaskTypeForm, WorkerForm
+from .models import Position, Task, TaskType, Worker
 
 
 class ManagerRequiredMixin(UserPassesTestMixin):
     def test_func(self):
         user = self.request.user
-        return user.is_superuser or user.groups.filter(name='Manager').exists()
+        return user.is_superuser or user.groups.filter(name="Manager").exists()
 
 
 class HomeView(LoginRequiredMixin, TemplateView):
-    template_name = 'home.html'
+    template_name = "home.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['workers'] = Worker.objects.all()
-        context['tasks'] = Task.objects.all()
-        context['positions'] = Position.objects.all()
-        context['task_types'] = TaskType.objects.all()
+        context["workers"] = Worker.objects.all()
+        context["tasks"] = Task.objects.all()
+        context["positions"] = Position.objects.all()
+        context["task_types"] = TaskType.objects.all()
         return context
 
 
@@ -33,7 +33,7 @@ class AddWorkerView(ManagerRequiredMixin, CreateView):
 
     def form_valid(self, form):
         worker = form.save(commit=False)
-        worker.set_password(form.cleaned_data['password'])
+        worker.set_password(form.cleaned_data["password"])
         worker.save()
         return super().form_valid(form)
 

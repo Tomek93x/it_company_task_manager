@@ -1,6 +1,29 @@
-.idea
-it_company_task_manager/venv/
+# IDE
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
 venv/
-**__pycache__
-db.sqlite3D
+.venv/
+it_company_task_manager/venv/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+/media/
+
+# Secrets (local only)
 .env
+.env.*
+!.env.example
+
+# Tests
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Frontend build
+node_modules/

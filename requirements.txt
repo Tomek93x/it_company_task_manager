@@ -1,4 +1,8 @@
-Django>=5.2,<6.0
-pytest
-pytest-django
-Pillow
+# Runtime dependencies (the production image installs only these).
+Django==5.2.20
+dj-database-url==3.1.2
+gunicorn==27.0.1
+pillow==13.0.0
+psycopg[binary]==3.3.10
+python-dotenv==1.2.4
+whitenoise==6.12.0

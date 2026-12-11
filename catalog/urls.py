@@ -1,14 +1,15 @@
 """URL configuration for the catalog app."""
 
 from django.urls import path
+
 from .views import (
-    HomeView,
-    AddWorkerView,
     AddPositionView,
     AddTaskTypeView,
     AddTaskView,
-    TaskListView,
+    AddWorkerView,
+    HomeView,
     TaskDetailView,
+    TaskListView,
 )
 
 urlpatterns = [

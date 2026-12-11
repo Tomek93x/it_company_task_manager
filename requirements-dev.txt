@@ -1,0 +1,7 @@
+# Tests and linting (local development and CI).
+-r requirements.txt
+factory-boy==3.3.3
+pytest==9.2.0
+pytest-cov==7.1.0
+pytest-django==4.14.0
+ruff==0.17.7
