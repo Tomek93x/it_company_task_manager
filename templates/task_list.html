@@ -55,6 +55,10 @@
                                 <span class="badge bg-danger">To do</span>
                             {% endif %}
                             <span class="ms-2 text-muted">{{ task.get_priority_display }}</span>
+                            {% if task.task_type %}<span class="badge bg-secondary ms-2">{{ task.task_type }}</span>{% endif %}
+                            <div class="small text-muted">
+                                {% for person in task.assignees.all %}{{ person }}{% if not forloop.last %}, {% endif %}{% empty %}Unassigned{% endfor %}
+                            </div>
                         </li>
                     {% empty %}
                         <li class="list-group-item text-muted">

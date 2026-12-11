@@ -19,8 +19,8 @@ class HomeView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["workers"] = Worker.objects.all()
-        context["tasks"] = Task.objects.all()
+        context["workers"] = Worker.objects.select_related("position")
+        context["tasks"] = Task.objects.select_related("task_type")
         context["positions"] = Position.objects.all()
         context["task_types"] = TaskType.objects.all()
         return context
@@ -66,7 +66,7 @@ class TaskListView(LoginRequiredMixin, ListView):
         return sort if sort in self.SORT_OPTIONS else ""
 
     def get_queryset(self):
-        qs = super().get_queryset()
+        qs = super().get_queryset().select_related("task_type").prefetch_related("assignees")
         q = self.request.GET.get("q", "")
         if q:
             qs = qs.filter(Q(name__icontains=q) | Q(description__icontains=q))
