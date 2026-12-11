@@ -27,9 +27,13 @@ ignore = [
     "PT018",   # `assert a and b` reads fine for related permission checks
 ]
 
+# Typographic characters used on purpose in UI strings.
+allowed-confusables = ["–", "’"]
+
 [tool.ruff.lint.per-file-ignores]
 "*/migrations/*" = ["E501", "RUF"]
 "*/tests/*" = ["PT009", "PT027"]  # the original TestCase-style tests keep self.assert*
+"*/templatetags/icons.py" = ["E501"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "it_company_task_manager.settings"

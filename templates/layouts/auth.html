@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block body %}
+<div class="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-12">
+  <div class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,var(--color-brand-100),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--color-brand-900)_60%,transparent),transparent_60%)]"></div>
+  <button type="button" class="btn btn-ghost btn-icon absolute top-4 right-4" data-theme-toggle aria-label="Toggle dark mode"><span class="dark:hidden">{% icon "moon" "size-5" %}</span><span class="hidden dark:inline">{% icon "sun" "size-5" %}</span></button>
+  <main id="main" class="w-full max-w-sm animate-slide-up">
+    <a href="/" class="mb-8 flex items-center justify-center gap-2.5 text-lg font-semibold">
+      <span class="flex size-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-lg shadow-brand-600/30">{% icon "check" "size-5" %}</span> Task Manager
+    </a>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

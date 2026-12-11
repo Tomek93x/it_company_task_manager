@@ -1,0 +1,35 @@
+{% load icons ui %}
+<div class="card-header"><h2 class="card-title flex items-center gap-2">{% icon "paperclip" %} Attachments <span class="badge badge-slate">{{ attachments|length }}</span></h2></div>
+<div class="card-body space-y-4">
+  {% if attachments %}
+  <ul class="grid gap-2 sm:grid-cols-2">
+    {% for file in attachments %}
+    <li id="attachment-{{ file.pk }}" class="group flex items-center gap-3 rounded-xl border border-zinc-200 px-3 py-2.5 dark:border-zinc-700">
+      <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300">{% icon "file" %}</span>
+      <div class="min-w-0 flex-1">
+        <a href="{% url 'attachment_download' file.pk %}" class="block truncate text-sm font-medium hover:underline">{{ file.name }}</a>
+        <p class="text-xs text-zinc-500">{{ file.size|filesize }} · {{ file.uploaded_by|default:"someone" }}</p>
+      </div>
+      {% if user|can_delete_attachment:file %}
+      <form method="post" action="{% url 'attachment_delete' file.pk %}" hx-post="{% url 'attachment_delete' file.pk %}" hx-target="#attachment-{{ file.pk }}" hx-swap="outerHTML swap:200ms" hx-confirm="Remove {{ file.name }}?">
+        {% csrf_token %}
+        <button class="btn btn-ghost btn-icon size-8 opacity-60 group-hover:opacity-100" aria-label="Remove {{ file.name }}">{% icon "trash" %}</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" action="{% url 'attachment_upload' task.pk %}"
+        hx-post="{% url 'attachment_upload' task.pk %}" hx-encoding="multipart/form-data" hx-target="#attachments" hx-trigger="change from:find input[type=file]"
+        class="relative flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-zinc-200 px-4 py-6 text-center transition hover:border-brand-400 hover:bg-brand-50/40 dark:border-zinc-700 dark:hover:bg-brand-500/5">
+    {% csrf_token %}
+    <span class="text-zinc-400 htmx-hide-on-request">{% icon "upload" "size-6" %}</span>
+    <span class="htmx-indicator text-brand-600">{% icon "loader" "size-6 animate-spin" %}</span>
+    <p class="text-sm"><span class="font-medium text-brand-600 dark:text-brand-300">Choose a file</span> or drop it here</p>
+    <p class="help">PDF, images, office documents, text or zip · up to {{ max_upload|filesizeformat }}</p>
+    <input type="file" name="file" class="absolute inset-0 cursor-pointer opacity-0" aria-label="Upload a file">
+    {% for error in attachment_form.file.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+    <noscript><button class="btn btn-secondary btn-sm mt-2">Upload</button></noscript>
+  </form>
+</div>

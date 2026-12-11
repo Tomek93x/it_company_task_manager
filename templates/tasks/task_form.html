@@ -1,0 +1,53 @@
+{% extends "layouts/app.html" %}
+{% load icons %}
+{% block title %}{% if object %}Edit task{% else %}New task{% endif %}{% endblock %}
+{% block heading %}{% if object %}Edit task{% else %}New task{% endif %}{% endblock %}
+{% block breadcrumbs %}<a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'tasks' %}{% endif %}" class="mb-2 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white">{% icon "arrow-left" "size-3.5" %} Back</a>{% endblock %}
+{% block content %}
+<form method="post" class="grid gap-6 lg:grid-cols-3" novalidate>
+  {% csrf_token %}
+  <div class="card lg:col-span-2">
+    <div class="card-body space-y-5">
+      {% include "components/form_errors.html" %}
+      {% include "components/field.html" with field=form.name %}
+      {% include "components/field.html" with field=form.description %}
+      <fieldset>
+        <legend class="label mb-2">Assignees</legend>
+        <div class="grid max-h-64 gap-1 overflow-y-auto rounded-xl border border-zinc-200 p-2 sm:grid-cols-2 dark:border-zinc-700">
+          {% for choice in form.assignees %}
+          <label class="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-zinc-50 has-[:checked]:bg-brand-50 dark:hover:bg-zinc-800 dark:has-[:checked]:bg-brand-500/10">{{ choice.tag }} {{ choice.choice_label }}</label>
+          {% endfor %}
+        </div>
+        {% for error in form.assignees.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      </fieldset>
+    </div>
+  </div>
+  <div class="space-y-6">
+    <div class="card">
+      <div class="card-body space-y-4">
+        {% include "components/field.html" with field=form.project %}
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-1 xl:grid-cols-2">
+          {% include "components/field.html" with field=form.status %}
+          {% include "components/field.html" with field=form.priority %}
+        </div>
+        {% include "components/field.html" with field=form.deadline %}
+        {% include "components/field.html" with field=form.task_type %}
+        <fieldset>
+          <legend class="label mb-2">Labels</legend>
+          <div class="flex flex-wrap gap-2">
+            {% for choice in form.labels %}
+            <label class="cursor-pointer rounded-full border border-zinc-200 px-3 py-1 text-xs font-medium has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700 dark:border-zinc-700 dark:has-[:checked]:bg-brand-500/10 dark:has-[:checked]:text-brand-300 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500">
+              <span class="sr-only">{{ choice.tag }}</span>{{ choice.choice_label }}
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button type="submit" class="btn btn-primary flex-1">{% icon "check" %} {% if object %}Save changes{% else %}Create task{% endif %}</button>
+      <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'tasks' %}{% endif %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "components/simple_form.html" %}
+{% block title %}{% if object %}Edit project{% else %}New project{% endif %}{% endblock %}
+{% block heading %}{% if object %}Edit {{ object.name }}{% else %}New project{% endif %}{% endblock %}
+{% block breadcrumbs %}{% url 'projects' as fallback %}{% with back_url=object.get_absolute_url|default:fallback %}{{ block.super }}{% endwith %}{% endblock %}
+{% block content %}{% url 'projects' as fallback %}{% with back_url=object.get_absolute_url|default:fallback submit_label="Save project" %}{{ block.super }}{% endwith %}{% endblock %}

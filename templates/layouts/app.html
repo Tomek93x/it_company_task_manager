@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load icons ui %}
+{% block body %}
+<div class="lg:pl-64">
+  {# Sidebar: fixed on large screens #}
+  <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-zinc-200 bg-white lg:flex dark:border-zinc-800 dark:bg-zinc-900">
+    {% include "components/sidebar.html" %}
+  </aside>
+
+  {# Mobile drawer #}
+  <div id="mobile-drawer" class="fixed inset-0 z-40 lg:hidden" hidden>
+    <div class="absolute inset-0 bg-zinc-950/50 backdrop-blur-sm animate-fade-in" data-drawer-close></div>
+    <aside class="relative flex h-full w-72 max-w-[85%] flex-col bg-white shadow-xl animate-slide-up dark:bg-zinc-900">
+      <button type="button" class="btn btn-ghost btn-icon absolute top-3 right-3" data-drawer-close aria-label="Close menu">{% icon "x" "size-5" %}</button>
+      {% include "components/sidebar.html" %}
+    </aside>
+  </div>
+
+  {# Top bar #}
+  <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-zinc-200 bg-white/80 px-4 backdrop-blur sm:px-6 dark:border-zinc-800 dark:bg-zinc-950/80">
+    <button type="button" class="btn btn-ghost btn-icon lg:hidden" data-drawer-open aria-label="Open menu">{% icon "menu" "size-5" %}</button>
+    <form action="{% url 'tasks' %}" method="get" class="relative hidden flex-1 sm:block sm:max-w-md" role="search">
+      <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-zinc-400">{% icon "search" %}</span>
+      <input type="search" name="q" placeholder="Search tasks…" aria-label="Search tasks" class="input pl-9" value="{{ request.GET.q|default:'' }}">
+    </form>
+    <div class="flex-1 sm:hidden"><a href="{% url 'home' %}" class="font-semibold">Task Manager</a></div>
+    <div class="ml-auto flex items-center gap-1">
+      <a href="{% url 'tasks' %}" class="btn btn-ghost btn-icon sm:hidden" aria-label="Search">{% icon "search" "size-5" %}</a>
+      {% block topbar_extra %}{% endblock %}
+      <button type="button" class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Toggle dark mode">
+        <span class="dark:hidden">{% icon "moon" "size-5" %}</span><span class="hidden dark:inline">{% icon "sun" "size-5" %}</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8 animate-fade-in">
+    {% block page_header %}
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="min-w-0">
+        {% block breadcrumbs %}{% endblock %}
+        <h1 class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">{% block heading %}{% endblock %}</h1>
+        {% block subheading %}{% endblock %}
+      </div>
+      <div class="flex flex-wrap items-center gap-2">{% block actions %}{% endblock %}</div>
+    </div>
+    {% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "components/simple_form.html" %}
+{% block title %}{% if object %}Edit team{% else %}New team{% endif %}{% endblock %}
+{% block heading %}{% if object %}Edit {{ object.name }}{% else %}New team{% endif %}{% endblock %}
+{% block breadcrumbs %}{% url 'teams' as fallback %}{% with back_url=object.get_absolute_url|default:fallback %}{{ block.super }}{% endwith %}{% endblock %}
+{% block content %}{% url 'teams' as fallback %}{% with back_url=object.get_absolute_url|default:fallback submit_label="Save team" %}{{ block.super }}{% endwith %}{% endblock %}

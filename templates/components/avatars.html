@@ -1,0 +1,5 @@
+{# Stacked avatars of a list of workers: {% include "components/avatars.html" with people=task.assignees.all %} #}
+<div class="flex -space-x-1">
+  {% for person in people|slice:":4" %}<span class="avatar" title="{{ person }}">{{ person.initials }}</span>{% empty %}<span class="text-xs text-zinc-400">Unassigned</span>{% endfor %}
+  {% if people|length > 4 %}<span class="avatar bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">+{{ people|length|add:"-4" }}</span>{% endif %}
+</div>

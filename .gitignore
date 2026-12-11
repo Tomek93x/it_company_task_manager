@@ -27,3 +27,4 @@ htmlcov/
 
 # Frontend build
 node_modules/
+/static/css/app.css

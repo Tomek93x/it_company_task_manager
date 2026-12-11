@@ -1,0 +1,17 @@
+{% load icons ui %}
+<ol class="relative space-y-4 p-5 before:absolute before:top-6 before:bottom-6 before:left-[34px] before:w-px before:bg-zinc-200 dark:before:bg-zinc-800">
+  {% for entry in activities %}
+  {% activity_style entry as style %}
+  <li class="relative flex gap-3">
+    <span class="relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full ring-4 ring-white dark:ring-zinc-900 {{ style.1 }}">{% icon style.0 "size-3.5" %}</span>
+    <div class="min-w-0 text-sm">
+      <p><b class="font-medium">{{ entry.actor|default:"Someone" }}</b> <span class="text-zinc-500">{{ entry.get_verb_display }}</span></p>
+      {% activity_lines entry as lines %}
+      {% for line in lines %}<p class="truncate text-xs text-zinc-600 dark:text-zinc-400" title="{{ line }}">{{ line }}</p>{% endfor %}
+      <time class="text-xs text-zinc-400" datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|timesince }} ago</time>
+    </div>
+  </li>
+  {% empty %}
+  <li class="text-sm text-zinc-500">No activity yet.</li>
+  {% endfor %}
+</ol>

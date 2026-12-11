@@ -1,0 +1,5 @@
+{% extends "components/simple_form.html" %}
+{% block title %}{% if object %}Edit profile{% else %}Add worker{% endif %}{% endblock %}
+{% block heading %}{% if object %}Edit {{ object }}{% else %}Add worker{% endif %}{% endblock %}
+{% block breadcrumbs %}{% url 'workers' as fallback %}{% with back_url=object.get_absolute_url|default:fallback %}{{ block.super }}{% endwith %}{% endblock %}
+{% block content %}{% url 'workers' as fallback %}{% with back_url=object.get_absolute_url|default:fallback submit_label="Save" %}{{ block.super }}{% endwith %}{% endblock %}

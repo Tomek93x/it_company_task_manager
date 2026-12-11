@@ -51,3 +51,70 @@ def test_task_detail_comments(admin_client):
     assert_constant_queries(
         admin_client, url, lambda n: TaskCommentFactory.create_batch(n, task=task)
     )
+
+
+def test_task_list_with_labels_and_comments(admin_client):
+    from catalog.tests.factories import LabelFactory, ProjectFactory
+
+    def rows(n):
+        for _ in range(n):
+            task = TaskFactory(
+                project=ProjectFactory(),
+                assignees=WorkerFactory.create_batch(2),
+                labels=LabelFactory.create_batch(2),
+            )
+            TaskCommentFactory(task=task)
+
+    assert_constant_queries(admin_client, reverse("tasks"), rows)
+
+
+def test_task_detail_history_and_files(admin_client, settings, tmp_path):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from catalog.models import Activity, Attachment
+
+    settings.MEDIA_ROOT = tmp_path
+    task = TaskFactory()
+
+    def rows(n):
+        for i in range(n):
+            person = WorkerFactory()
+            Activity.objects.create(task=task, actor=person, verb="updated")
+            Attachment.objects.create(
+                task=task,
+                file=SimpleUploadedFile(f"f{i}.txt", b"x"),
+                name="f.txt",
+                size=1,
+                uploaded_by=person,
+            )
+
+    assert_constant_queries(admin_client, reverse("task_detail", args=[task.pk]), rows)
+
+
+def test_projects_teams_and_people(admin_client):
+    from catalog.tests.factories import ProjectFactory, TeamFactory
+
+    def rows(n):
+        for _ in range(n):
+            team = TeamFactory(leader=WorkerFactory())
+            WorkerFactory.create_batch(2, team=team)
+            project = ProjectFactory(team=team)
+            TaskFactory(project=project, assignees=[team.leader])
+
+    for name in ("projects", "teams", "workers"):
+        assert_constant_queries(admin_client, reverse(name), rows)
+
+
+def test_project_and_team_detail(admin_client):
+    from catalog.tests.factories import ProjectFactory, TeamFactory
+
+    team = TeamFactory()
+    project = ProjectFactory(team=team)
+
+    def rows(n):
+        for _ in range(n):
+            person = WorkerFactory(team=team)
+            TaskFactory(project=project, assignees=[person])
+
+    assert_constant_queries(admin_client, project.get_absolute_url(), rows)
+    assert_constant_queries(admin_client, team.get_absolute_url(), rows)

@@ -1,0 +1,58 @@
+{% load icons ui %}
+<div class="card overflow-hidden transition-opacity [.htmx-request_&]:opacity-60">
+  {% if tasks %}
+  <div class="flex items-center justify-between px-4 py-3 text-sm text-zinc-500 dark:text-zinc-400">
+    <span>{{ page_obj.paginator.count }} task{{ page_obj.paginator.count|pluralize }}</span>
+    <span class="htmx-indicator items-center gap-1">{% icon "loader" "size-4 animate-spin" %} Loading</span>
+  </div>
+  {# Table on larger screens #}
+  <table class="table hidden md:table">
+    <thead class="bg-zinc-50/80 dark:bg-zinc-800/40">
+      <tr><th>Task</th><th>Status</th><th>Priority</th><th>Deadline</th><th>Assignees</th></tr>
+    </thead>
+    <tbody>
+      {% for task in tasks %}
+      <tr class="group">
+        <td class="max-w-md">
+          <a href="{{ task.get_absolute_url }}" class="font-medium text-zinc-900 group-hover:text-brand-600 dark:text-zinc-100 dark:group-hover:text-brand-300">{{ task.name }}</a>
+          <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
+            {% if task.project %}<span>{{ task.project }}</span>{% endif %}
+            {% if task.task_type %}<span>· {{ task.task_type }}</span>{% endif %}
+            {% for label in task.labels.all %}{% label_badge label %}{% endfor %}
+            {% if task.comment_count %}<span class="inline-flex items-center gap-0.5">{% icon "message" "size-3" %}{{ task.comment_count }}</span>{% endif %}
+          </div>
+        </td>
+        <td>{% status_badge task %}</td>
+        <td>{% priority_badge task %}</td>
+        <td>{% deadline_badge task %}</td>
+        <td>{% include "components/avatars.html" with people=task.assignees.all %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {# Cards on phones #}
+  <ul class="divide-y divide-zinc-100 md:hidden dark:divide-zinc-800">
+    {% for task in tasks %}
+    <li>
+      <a href="{{ task.get_absolute_url }}" class="block px-4 py-3 active:bg-zinc-50 dark:active:bg-zinc-800/50">
+        <div class="flex items-start justify-between gap-3">
+          <p class="font-medium">{{ task.name }}</p>
+          {% include "components/avatars.html" with people=task.assignees.all %}
+        </div>
+        <div class="mt-2 flex flex-wrap items-center gap-1.5">{% status_badge task %} {% priority_badge task %} {% deadline_badge task %}</div>
+        {% if task.project %}<p class="mt-1.5 text-xs text-zinc-500">{{ task.project }}</p>{% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% include "components/pagination.html" %}
+  {% else %}
+    {% url 'add_task' as add_url %}
+    {% if request.GET %}
+      {% include "components/empty_state.html" with icon="search" title="No tasks match these filters" text="Try another search term or clear some filters." %}
+      <div class="-mt-8 pb-10 text-center"><a href="{% url 'tasks' %}" class="btn btn-secondary">Clear filters</a></div>
+    {% else %}
+      {% include "components/empty_state.html" with icon="inbox" title="No tasks yet" text="Create the first task and assign it to your team." action_url=add_url action_label="New task" %}
+    {% endif %}
+  {% endif %}
+</div>

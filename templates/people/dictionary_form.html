@@ -1,0 +1,5 @@
+{% extends "components/simple_form.html" %}
+{% block title %}New {{ title|lower }}{% endblock %}
+{% block heading %}New {{ title|lower }}{% endblock %}
+{% block breadcrumbs %}{% url 'settings' as back_url %}{% with back_url=back_url %}{{ block.super }}{% endwith %}{% endblock %}
+{% block content %}{% url 'settings' as back_url %}{% with back_url=back_url submit_label="Add" %}{{ block.super }}{% endwith %}{% endblock %}

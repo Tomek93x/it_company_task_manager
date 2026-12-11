@@ -1,0 +1,18 @@
+{% extends "layouts/app.html" %}
+{% load icons %}
+{% block title %}Delete task{% endblock %}
+{% block page_header %}{% endblock %}
+{% block content %}
+<div class="mx-auto mt-10 max-w-md card animate-slide-up">
+  <div class="card-body text-center">
+    <div class="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-400">{% icon "trash" "size-6" %}</div>
+    <h1 class="text-lg font-semibold">Delete “{{ object.name }}”?</h1>
+    <p class="mt-2 text-sm text-zinc-500">Comments, files and the history of this task will be deleted too. This cannot be undone.</p>
+    <form method="post" class="mt-6 flex justify-center gap-2">
+      {% csrf_token %}
+      <a href="{{ object.get_absolute_url }}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-danger">Delete task</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "layouts/app.html" %}
+{% load icons ui %}
+{% block title %}Tasks{% endblock %}
+{% block heading %}Tasks{% endblock %}
+{% block subheading %}<p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Search, filter and sort every task in the company.</p>{% endblock %}
+{% block actions %}
+  <a href="{% url 'add_task' %}" class="btn btn-primary">{% icon "plus" %} New task</a>
+{% endblock %}
+{% block content %}
+<form id="task-filters" method="get" action="{% url 'tasks' %}"
+      hx-get="{% url 'tasks' %}" hx-target="#task-results" hx-push-url="true"
+      hx-trigger="change, search, keyup changed delay:350ms from:input[name=q]"
+      hx-indicator="#task-results" class="card mb-4">
+  <div class="flex flex-col gap-3 p-4 lg:flex-row lg:items-center">
+    <div class="relative flex-1">
+      <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-zinc-400">{% icon "search" %}</span>
+      <input type="search" name="q" value="{{ q }}" placeholder="Search by name, description or project…" aria-label="Search" class="input pl-9">
+    </div>
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:flex">
+      {{ filter.form.project }}
+      {{ filter.form.assignee }}
+      {{ filter.form.due }}
+      {{ filter.form.sort }}
+    </div>
+  </div>
+  <details class="group border-t border-zinc-100 dark:border-zinc-800" {% if active_filters %}open{% endif %}>
+    <summary class="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-sm font-medium text-zinc-600 dark:text-zinc-300">
+      {% icon "filter" %} More filters
+      {% if active_filters %}<span class="badge badge-brand">{{ active_filters }} active</span>{% endif %}
+      <span class="ml-auto transition group-open:rotate-180">{% icon "chevron-down" %}</span>
+    </summary>
+    <div class="grid gap-4 px-4 pb-4 sm:grid-cols-2 lg:grid-cols-4">
+      <fieldset>
+        <legend class="label mb-2">Status</legend>
+        <div class="space-y-1.5">{% for choice in filter.form.status %}<label class="flex items-center gap-2 text-sm">{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}</div>
+      </fieldset>
+      <fieldset>
+        <legend class="label mb-2">Priority</legend>
+        <div class="space-y-1.5">{% for choice in filter.form.priority %}<label class="flex items-center gap-2 text-sm">{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}</div>
+      </fieldset>
+      <div class="space-y-3">
+        <div class="field"><label class="label" for="{{ filter.form.label.id_for_label }}">Label</label>{{ filter.form.label }}</div>
+        <label class="flex items-center gap-2 text-sm">{{ filter.form.mine }} Only my tasks</label>
+      </div>
+      <div class="space-y-3">
+        <div class="field"><label class="label" for="{{ filter.form.deadline_after.id_for_label }}">Deadline from</label>{{ filter.form.deadline_after }}</div>
+        <div class="field"><label class="label" for="{{ filter.form.deadline_before.id_for_label }}">Deadline to</label>{{ filter.form.deadline_before }}</div>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 border-t border-zinc-100 px-4 py-3 dark:border-zinc-800">
+      <a href="{% url 'tasks' %}" class="btn btn-ghost btn-sm">Clear all</a>
+      <noscript><button class="btn btn-primary btn-sm">Apply</button></noscript>
+    </div>
+  </details>
+</form>
+<div id="task-results" class="relative">
+  {% include "tasks/_task_results.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "layouts/app.html" %}
+{% load icons ui %}
+{% block title %}{{ task.name }}{% endblock %}
+{% block breadcrumbs %}
+<nav class="mb-2 flex items-center gap-1 text-sm text-zinc-500" aria-label="Breadcrumb">
+  <a href="{% url 'tasks' %}" class="hover:text-zinc-900 dark:hover:text-white">Tasks</a>
+  {% if task.project %}{% icon "chevron-right" "size-3.5" %}<a href="{{ task.project.get_absolute_url }}" class="truncate hover:text-zinc-900 dark:hover:text-white">{{ task.project }}</a>{% endif %}
+</nav>
+{% endblock %}
+{% block heading %}{{ task.name }}{% endblock %}
+{% block subheading %}
+<div class="mt-2 flex flex-wrap items-center gap-2">{% status_badge task %} {% priority_badge task %} {% deadline_badge task %}
+  {% for label in task.labels.all %}{% label_badge label %}{% endfor %}</div>
+{% endblock %}
+{% block actions %}
+  {% if can_edit %}<a href="{% url 'task_edit' task.pk %}" class="btn btn-secondary">{% icon "pencil" %} Edit</a>{% endif %}
+  {% if can_delete %}<a href="{% url 'task_delete' task.pk %}" class="btn btn-ghost text-red-600 dark:text-red-400">{% icon "trash" %} Delete</a>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">Description</h2></div>
+      <div class="card-body">
+        {% if task.description %}<p class="prose-text">{{ task.description }}</p>
+        {% else %}<p class="text-sm text-zinc-400 italic">No description.</p>{% endif %}
+      </div>
+    </section>
+
+    <section class="card" id="attachments">
+      {% include "tasks/_attachments.html" %}
+    </section>
+
+    <section class="card" id="comments">
+      {% include "tasks/_comments.html" %}
+    </section>
+  </div>
+
+  <aside class="space-y-6">
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">Details</h2></div>
+      <dl class="divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
+        <div class="flex justify-between gap-4 px-5 py-3"><dt class="text-zinc-500">Project</dt><dd class="text-right">{% if task.project %}<a class="hover:underline" href="{{ task.project.get_absolute_url }}">{{ task.project }}</a>{% else %}—{% endif %}</dd></div>
+        <div class="flex justify-between gap-4 px-5 py-3"><dt class="text-zinc-500">Team</dt><dd>{{ task.project.team|default:"—" }}</dd></div>
+        <div class="flex justify-between gap-4 px-5 py-3"><dt class="text-zinc-500">Type</dt><dd>{{ task.task_type|default:"—" }}</dd></div>
+        <div class="flex justify-between gap-4 px-5 py-3"><dt class="text-zinc-500">Deadline</dt><dd>{{ task.deadline|date:"j M Y" }}</dd></div>
+        <div class="flex justify-between gap-4 px-5 py-3"><dt class="text-zinc-500">Created</dt><dd class="text-right">{{ task.created_at|date:"j M Y" }}{% if task.created_by %}<br><span class="text-xs text-zinc-500">by {{ task.created_by }}</span>{% endif %}</dd></div>
+        {% if task.completed_at %}<div class="flex justify-between gap-4 px-5 py-3"><dt class="text-zinc-500">Completed</dt><dd>{{ task.completed_at|date:"j M Y" }}</dd></div>{% endif %}
+      </dl>
+      <div class="border-t border-zinc-100 px-5 py-4 dark:border-zinc-800">
+        <h3 class="mb-3 text-xs font-semibold tracking-wide text-zinc-500 uppercase">Assignees</h3>
+        <ul class="space-y-2.5">
+          {% for person in task.assignees.all %}
+          <li><a href="{{ person.get_absolute_url }}" class="flex items-center gap-2.5 text-sm hover:underline"><span class="avatar">{{ person.initials }}</span>{{ person }}</a></li>
+          {% empty %}<li class="text-sm text-zinc-400">Nobody yet.</li>{% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><h2 class="card-title flex items-center gap-2">{% icon "history" %} Activity</h2></div>
+      <div id="activity" hx-get="{% url 'task_activity' task.pk %}" hx-trigger="activity-changed from:body" hx-swap="innerHTML">
+        {% include "tasks/_activity.html" %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

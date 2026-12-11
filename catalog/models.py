@@ -62,6 +62,9 @@ class Worker(AbstractUser):
         full_name = f"{self.first_name} {self.last_name}".strip()
         return full_name if full_name else self.username
 
+    def get_absolute_url(self):
+        return reverse("worker_detail", args=[self.pk])
+
     @property
     def is_admin(self):
         return self.is_superuser or self.role == self.Role.ADMIN
@@ -93,6 +96,9 @@ class Team(models.Model):
     def __str__(self):
         return self.name
 
+    def get_absolute_url(self):
+        return reverse("team_detail", args=[self.pk])
+
 
 class Project(models.Model):
     class Status(models.TextChoices):
@@ -119,6 +125,9 @@ class Project(models.Model):
 
     def __str__(self):
         return self.name
+
+    def get_absolute_url(self):
+        return reverse("project_detail", args=[self.pk])
 
 
 class Label(models.Model):
@@ -244,7 +253,7 @@ class TaskComment(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="comments"
     )
     text = models.TextField()
-    created = models.DateTimeField(auto_now_add=True)
+    created = models.DateTimeField(default=timezone.now, editable=False)
 
     class Meta:
         ordering = ["-created"]
@@ -300,7 +309,7 @@ class Activity(models.Model):
     verb = models.CharField(max_length=12, choices=Verb.choices)
     # {"field label": [old, new]} for updates; {"name": ...} for files.
     changes = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False, db_index=True)
 
     class Meta:
         ordering = ["-created_at", "-pk"]

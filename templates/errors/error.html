@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block body %}
+<main id="main" class="flex min-h-screen flex-col items-center justify-center px-6 text-center animate-fade-in">
+  <p class="bg-gradient-to-br from-brand-500 to-violet-400 bg-clip-text text-7xl font-bold tracking-tight text-transparent sm:text-8xl">{% block code %}{% endblock %}</p>
+  <h1 class="mt-4 text-2xl font-semibold">{% block heading %}{% endblock %}</h1>
+  <p class="mt-2 max-w-md text-zinc-500 dark:text-zinc-400">{% block text %}{% endblock %}</p>
+  <div class="mt-8 flex gap-3">
+    <a href="/" class="btn btn-primary">{% icon "arrow-left" %} Back to the app</a>
+    {% block extra_action %}{% endblock %}
+  </div>
+</main>
+{% endblock %}

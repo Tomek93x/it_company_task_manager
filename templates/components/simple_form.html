@@ -1,0 +1,31 @@
+{% extends "layouts/app.html" %}
+{% load icons %}
+{# A one-column form page. Context: form, heading, back_url, submit_label. #}
+{% block title %}{{ heading }}{% endblock %}
+{% block heading %}{{ heading }}{% endblock %}
+{% block breadcrumbs %}<a href="{{ back_url }}" class="mb-2 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white">{% icon "arrow-left" "size-3.5" %} Back</a>{% endblock %}
+{% block content %}
+<form method="post" class="card max-w-2xl" novalidate>
+  {% csrf_token %}
+  <div class="card-body space-y-5">
+    {% include "components/form_errors.html" %}
+    {% for field in form %}
+      {% if field.field.widget.input_type == "checkbox" and field.field.widget.allow_multiple_selected %}
+      <fieldset>
+        <legend class="label mb-2">{{ field.label }}</legend>
+        <div class="grid max-h-72 gap-1 overflow-y-auto rounded-xl border border-zinc-200 p-2 sm:grid-cols-2 dark:border-zinc-700">
+          {% for choice in field %}<label class="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-zinc-50 has-[:checked]:bg-brand-50 dark:hover:bg-zinc-800 dark:has-[:checked]:bg-brand-500/10">{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}
+        </div>
+        {% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      </fieldset>
+      {% else %}
+        {% include "components/field.html" %}
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="flex justify-end gap-2 border-t border-zinc-100 px-5 py-4 dark:border-zinc-800">
+    <a href="{{ back_url }}" class="btn btn-secondary">Cancel</a>
+    <button type="submit" class="btn btn-primary">{% icon "check" %} {{ submit_label|default:"Save" }}</button>
+  </div>
+</form>
+{% endblock %}

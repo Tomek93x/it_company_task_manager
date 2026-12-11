@@ -1,0 +1,21 @@
+{% extends "layouts/app.html" %}
+{% load icons ui %}
+{% block title %}Settings{% endblock %}
+{% block heading %}Settings{% endblock %}
+{% block subheading %}<p class="mt-1 text-sm text-zinc-500">Dictionaries used across the app. Everything else is in the <a class="underline" href="{% url 'admin:index' %}">admin panel</a>.</p>{% endblock %}
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">Positions</h2><a href="{% url 'add_position' %}" class="btn btn-secondary btn-sm">{% icon "plus" %} Add</a></div>
+    <ul class="divide-y divide-zinc-100 text-sm dark:divide-zinc-800">{% for item in positions %}<li class="flex justify-between px-5 py-2.5"><span>{{ item }}</span><span class="text-zinc-400">{{ item.count }}</span></li>{% empty %}<li class="px-5 py-6 text-center text-zinc-500">No positions yet.</li>{% endfor %}</ul>
+  </section>
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">Task types</h2><a href="{% url 'add_task_type' %}" class="btn btn-secondary btn-sm">{% icon "plus" %} Add</a></div>
+    <ul class="divide-y divide-zinc-100 text-sm dark:divide-zinc-800">{% for item in task_types %}<li class="flex justify-between px-5 py-2.5"><span>{{ item }}</span><span class="text-zinc-400">{{ item.count }}</span></li>{% empty %}<li class="px-5 py-6 text-center text-zinc-500">No task types yet.</li>{% endfor %}</ul>
+  </section>
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">Labels</h2><a href="{% url 'add_label' %}" class="btn btn-secondary btn-sm">{% icon "plus" %} Add</a></div>
+    <ul class="divide-y divide-zinc-100 text-sm dark:divide-zinc-800">{% for item in labels %}<li class="flex items-center justify-between px-5 py-2.5">{% label_badge item %}<span class="text-zinc-400">{{ item.count }}</span></li>{% empty %}<li class="px-5 py-6 text-center text-zinc-500">No labels yet.</li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}

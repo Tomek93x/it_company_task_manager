@@ -1,0 +1,19 @@
+{
+  "name": "it-company-task-manager-ui",
+  "private": true,
+  "description": "Tailwind CSS build and vendored browser libraries (no bundler: Django serves the files).",
+  "scripts": {
+    "build": "tailwindcss -i static/src/app.css -o static/css/app.css --minify",
+    "dev": "tailwindcss -i static/src/app.css -o static/css/app.css --watch",
+    "vendor": "node scripts/vendor.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.3.1",
+    "@tailwindcss/cli": "4.3.5",
+    "@tailwindcss/forms": "0.5.11",
+    "chart.js": "4.6.3",
+    "htmx.org": "2.0.11",
+    "sortablejs": "1.15.7",
+    "tailwindcss": "4.3.5"
+  }
+}

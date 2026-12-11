@@ -1,5 +1,18 @@
 # syntax=docker/dockerfile:1
 
+# --- assets: Tailwind CSS (Node only at build time) ---
+FROM node:24-alpine AS assets
+WORKDIR /src
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+# Tailwind scans templates and Python files for class names.
+COPY static ./static
+COPY --from=assets /src/static/css/app.css ./static/css/app.css
+COPY templates ./templates
+COPY catalog ./catalog
+COPY core ./core
+RUN npm run build
+
 # --- build: dependencies into a virtualenv (wheels only, no compilers) ---
 FROM python:3.13-slim AS build
 
@@ -34,6 +47,7 @@ COPY core ./core
 COPY catalog ./catalog
 COPY templates ./templates
 COPY static ./static
+COPY --from=assets /src/static/css/app.css ./static/css/app.css
 
 # Static files are part of the image (WhiteNoise serves them); the key is
 # only needed to import the settings.

@@ -1,0 +1,31 @@
+{% load icons ui %}
+<div class="flex h-16 shrink-0 items-center gap-2.5 px-5">
+  <a href="{% url 'home' %}" class="flex items-center gap-2.5 font-semibold tracking-tight">
+    <span class="flex size-8 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-600/30">{% icon "check" "size-4" %}</span>
+    <span>Task Manager</span>
+  </a>
+</div>
+<nav class="flex-1 space-y-1 overflow-y-auto px-3 py-2" aria-label="Main">
+  <a href="{% url 'home' %}" class="nav-link" {% nav_current "home" %}>{% icon "dashboard" "size-5" %} Dashboard</a>
+  <a href="{% url 'tasks' %}" class="nav-link" {% nav_current "tasks" "task_detail" "add_task" "task_edit" "task_delete" %}>{% icon "list" "size-5" %} Tasks</a>
+  <a href="{% url 'projects' %}" class="nav-link" {% nav_current "projects" "project_detail" "project_create" "project_edit" %}>{% icon "folder" "size-5" %} Projects</a>
+  <a href="{% url 'teams' %}" class="nav-link" {% nav_current "teams" "team_detail" "team_create" "team_edit" %}>{% icon "users" "size-5" %} Teams</a>
+  <a href="{% url 'workers' %}" class="nav-link" {% nav_current "workers" "worker_detail" "add_worker" %}>{% icon "user" "size-5" %} People</a>
+  <p class="px-3 pt-5 pb-1 text-xs font-semibold tracking-wide text-zinc-400 uppercase">More</p>
+  {% if user.is_admin %}
+  <a href="{% url 'settings' %}" class="nav-link" {% nav_current "settings" "add_position" "add_task_type" "add_label" %}>{% icon "settings" "size-5" %} Settings</a>
+  {% endif %}
+</nav>
+<div class="border-t border-zinc-200 p-3 dark:border-zinc-800">
+  <div class="flex items-center gap-3 rounded-xl px-2 py-2">
+    <a href="{% url 'worker_detail' user.pk %}" class="avatar avatar-lg" aria-hidden="true" tabindex="-1">{{ user.initials }}</a>
+    <div class="min-w-0 flex-1">
+      <a href="{% url 'worker_detail' user.pk %}" class="block truncate text-sm font-medium hover:underline">{{ user }}</a>
+      <p class="truncate text-xs text-zinc-500 dark:text-zinc-400">{{ user.get_role_display }}{% if user.team %} · {{ user.team }}{% endif %}</p>
+    </div>
+    <form action="{% url 'logout' %}" method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ghost btn-icon" aria-label="Log out" title="Log out">{% icon "logout" "size-5" %}</button>
+    </form>
+  </div>
+</div>

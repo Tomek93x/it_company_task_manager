@@ -1,0 +1,32 @@
+{% load icons %}
+<div class="card-header"><h2 class="card-title flex items-center gap-2">{% icon "message" %} Comments <span class="badge badge-slate">{{ comments|length }}</span></h2></div>
+<div class="card-body space-y-5">
+  <form method="post" action="{% url 'task_detail' task.pk %}" hx-post="{% url 'task_detail' task.pk %}" hx-target="#comments" hx-swap="innerHTML" class="flex gap-3">
+    {% csrf_token %}
+    <span class="avatar avatar-lg hidden sm:inline-flex" aria-hidden="true">{{ user.initials }}</span>
+    <div class="flex-1 space-y-2">
+      <label for="{{ form.text.id_for_label }}" class="sr-only">Comment</label>
+      {{ form.text }}
+      {% for error in form.text.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+      <div class="flex justify-end">
+        <button type="submit" class="btn btn-primary btn-sm">
+          <span class="htmx-indicator">{% icon "loader" "size-3.5 animate-spin" %}</span> Comment
+        </button>
+      </div>
+    </div>
+  </form>
+  <ol class="space-y-4">
+    {% for comment in comments %}
+    <li class="flex gap-3 animate-slide-up">
+      <span class="avatar avatar-lg" aria-hidden="true">{{ comment.author.initials }}</span>
+      <div class="min-w-0 flex-1 rounded-2xl rounded-tl-sm bg-zinc-50 px-4 py-3 dark:bg-zinc-800/60">
+        <p class="text-sm"><b class="font-semibold">{{ comment.author }}</b>
+          <time class="ml-1 text-xs text-zinc-500" datetime="{{ comment.created|date:'c' }}" title="{{ comment.created|date:'Y-m-d H:i' }}">{{ comment.created|timesince }} ago</time></p>
+        <p class="prose-text mt-1">{{ comment.text }}</p>
+      </div>
+    </li>
+    {% empty %}
+    <li class="py-6 text-center text-sm text-zinc-500">No comments yet. Start the conversation.</li>
+    {% endfor %}
+  </ol>
+</div>

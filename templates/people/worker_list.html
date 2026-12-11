@@ -1,0 +1,28 @@
+{% extends "layouts/app.html" %}
+{% load icons %}
+{% block title %}People{% endblock %}
+{% block heading %}People{% endblock %}
+{% block actions %}{% if user.is_admin %}<a href="{% url 'add_worker' %}" class="btn btn-primary">{% icon "plus" %} Add worker</a>{% endif %}{% endblock %}
+{% block content %}
+<form method="get" class="relative mb-4 max-w-md" role="search">
+  <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-zinc-400">{% icon "search" %}</span>
+  <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search by name, position or team…" aria-label="Search people" class="input pl-9">
+</form>
+{% if workers %}
+<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+  {% for person in workers %}
+  <a href="{{ person.get_absolute_url }}" class="card flex items-center gap-3 p-4 transition hover:shadow-md">
+    <span class="avatar size-11 text-sm">{{ person.initials }}</span>
+    <div class="min-w-0 flex-1">
+      <p class="truncate font-medium">{{ person }}</p>
+      <p class="truncate text-xs text-zinc-500">{{ person.position|default:"—" }}{% if person.team %} · {{ person.team }}{% endif %}</p>
+    </div>
+    <div class="text-right"><p class="text-lg font-semibold tabular-nums">{{ person.open_tasks }}</p><p class="text-[10px] tracking-wide text-zinc-400 uppercase">open</p></div>
+  </a>
+  {% endfor %}
+</div>
+<div class="mt-4 card">{% include "components/pagination.html" %}</div>
+{% else %}
+<div class="card">{% include "components/empty_state.html" with icon="search" title="Nobody found" text="Try a different name." %}</div>
+{% endif %}
+{% endblock %}

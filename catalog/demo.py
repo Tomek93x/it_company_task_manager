@@ -424,16 +424,21 @@ def _history(task, lead, assignees, created, rng):
                 created_at=min(moment, timezone.now()),
             )
         )
-    Activity.objects.bulk_create(entries)
+    moment = max(entries[-1].created_at, created + datetime.timedelta(hours=1))
     for text in rng.sample(COMMENTS, k=rng.randint(0, 3)):
         author = rng.choice([*assignees, lead])
-        TaskComment.objects.create(task=task, author=author, text=text)
-        Activity.objects.create(
-            task=task, actor=author, verb=Activity.Verb.COMMENTED, changes={"text": text}
+        moment = min(moment + datetime.timedelta(hours=rng.randint(1, 20)), timezone.now())
+        TaskComment.objects.create(task=task, author=author, text=text, created=moment)
+        entries.append(
+            Activity(
+                task=task,
+                actor=author,
+                verb=Activity.Verb.COMMENTED,
+                changes={"text": text},
+                created_at=moment,
+            )
         )
-    # Activity.created_at is auto_now_add: set the real moments afterwards.
-    for entry in entries:
-        Activity.objects.filter(pk=entry.pk).update(created_at=entry.created_at)
+    Activity.objects.bulk_create(entries)
 
 
 @transaction.atomic

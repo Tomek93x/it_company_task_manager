@@ -1,0 +1,38 @@
+{% extends "layouts/app.html" %}
+{% load icons ui %}
+{% block title %}{{ worker }}{% endblock %}
+{% block page_header %}{% endblock %}
+{% block content %}
+<div class="card mb-6 overflow-hidden">
+  <div class="h-24 bg-gradient-to-r from-brand-600 via-violet-500 to-fuchsia-500"></div>
+  <div class="flex flex-col gap-4 px-6 pb-6 sm:flex-row sm:items-end">
+    <span class="avatar -mt-10 size-20 text-2xl ring-4">{{ worker.initials }}</span>
+    <div class="flex-1">
+      <h1 class="text-2xl font-semibold">{{ worker }}</h1>
+      <p class="text-sm text-zinc-500">{{ worker.position|default:"" }}{% if worker.team %} · <a class="hover:underline" href="{{ worker.team.get_absolute_url }}">{{ worker.team }}</a>{% endif %} · {{ worker.get_role_display }}</p>
+    </div>
+    {% if user.is_admin %}<a href="{% url 'worker_edit' worker.pk %}" class="btn btn-secondary">{% icon "pencil" %} Edit</a>{% endif %}
+  </div>
+</div>
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="card lg:col-span-2">
+    <div class="card-header"><h2 class="card-title">Open tasks</h2><span class="badge badge-slate">{{ open_tasks|length }}</span></div>
+    <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
+      {% for task in open_tasks %}
+      <li><a href="{{ task.get_absolute_url }}" class="flex flex-col gap-2 px-5 py-3 hover:bg-zinc-50 sm:flex-row sm:items-center dark:hover:bg-zinc-800/40">
+        <span class="flex-1"><span class="block text-sm font-medium">{{ task.name }}</span><span class="text-xs text-zinc-500">{{ task.project|default:"" }}</span></span>
+        <span class="flex flex-wrap gap-1.5">{% status_badge task %} {% priority_badge task %} {% deadline_badge task %}</span>
+      </a></li>
+      {% empty %}<li>{% include "components/empty_state.html" with icon="check-circle" title="Nothing open" text="No open tasks assigned." %}</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">Recently completed</h2></div>
+    <ul class="space-y-3 p-5">
+      {% for task in done_tasks %}
+      <li class="flex items-start gap-2 text-sm"><span class="mt-0.5 text-emerald-500">{% icon "check-circle" %}</span><a href="{{ task.get_absolute_url }}" class="hover:underline">{{ task.name }}</a></li>
+      {% empty %}<li class="text-sm text-zinc-500">Nothing yet.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

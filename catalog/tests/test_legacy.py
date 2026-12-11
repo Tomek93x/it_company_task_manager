@@ -14,23 +14,34 @@ class PositionModelTest(TestCase):
 
 
 class WorkerVisibilityTest(TestCase):
+    """Managing workers is reserved for admins.
+
+    In the first version only staff saw the worker list on the home page.
+    Now everyone sees the People directory, and adding workers stays with admins.
+    """
+
     def setUp(self):
-        self.admin = User.objects.create_user(username="admin", password="adminpass", is_staff=True)
+        self.admin = User.objects.create_user(
+            username="admin", password="adminpass", is_staff=True, role=Worker.Role.ADMIN
+        )
         self.user = User.objects.create_user(username="user", password="userpass")
         self.position = Position.objects.create(name="Dev")
-        Worker.objects.create(first_name="Jan", last_name="Kowalski", position=self.position)
+        Worker.objects.create(
+            username="jan", first_name="Jan", last_name="Kowalski", position=self.position
+        )
 
     def test_workers_visible_for_admin(self):
         self.client.login(username="admin", password="adminpass")
-        response = self.client.get(reverse("home"))
-        self.assertContains(response, "Workers")
+        response = self.client.get(reverse("workers"))
+        self.assertContains(response, "Add worker")
         self.assertContains(response, "Jan Kowalski")
+        self.assertEqual(self.client.get(reverse("add_worker")).status_code, 200)
 
     def test_workers_hidden_for_normal_user(self):
         self.client.login(username="user", password="userpass")
-        response = self.client.get(reverse("home"))
-        self.assertNotContains(response, "Workers")
-        self.assertNotContains(response, "Jan Kowalski")
+        response = self.client.get(reverse("workers"))
+        self.assertNotContains(response, "Add worker")
+        self.assertEqual(self.client.get(reverse("add_worker")).status_code, 403)
 
 
 class TaskModelTest(TestCase):

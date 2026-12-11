@@ -1,0 +1,58 @@
+{% extends "layouts/app.html" %}
+{% load icons ui %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'projects' %}" class="mb-2 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white">{% icon "arrow-left" "size-3.5" %} Projects</a>{% endblock %}
+{% block heading %}{{ project.name }}{% endblock %}
+{% block subheading %}<p class="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">{{ project.description }}</p>{% endblock %}
+{% block actions %}
+  {% if can_edit %}<a href="{% url 'project_edit' project.pk %}" class="btn btn-secondary">{% icon "pencil" %} Edit</a>{% endif %}
+  {% if can_add_task %}<a href="{% url 'add_task' %}?project={{ project.pk }}" class="btn btn-primary">{% icon "plus" %} New task</a>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+  {% for value, label, count in status_counts %}
+  <div class="card p-4">
+    <p class="flex items-center gap-2 text-sm text-zinc-500"><span class="dot dot-{{ value }}"></span>{{ label }}</p>
+    <p class="mt-1 text-2xl font-semibold tabular-nums">{{ count }}</p>
+  </div>
+  {% endfor %}
+</div>
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="card lg:col-span-2">
+    <div class="card-header">
+      <h2 class="card-title">Open tasks</h2>
+      <a href="{% url 'tasks' %}?project={{ project.pk }}" class="text-sm font-medium text-brand-600 hover:underline dark:text-brand-300">All tasks →</a>
+    </div>
+    <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
+      {% for task in open_tasks %}
+      <li><a href="{{ task.get_absolute_url }}" class="flex flex-col gap-2 px-5 py-3 hover:bg-zinc-50 sm:flex-row sm:items-center dark:hover:bg-zinc-800/40">
+        <span class="flex-1 text-sm font-medium">{{ task.name }}</span>
+        <span class="flex flex-wrap items-center gap-1.5">{% status_badge task %} {% deadline_badge task %} {% include "components/avatars.html" with people=task.assignees.all %}</span>
+      </a></li>
+      {% empty %}
+      <li>{% include "components/empty_state.html" with icon="check-circle" title="All done" text="This project has no open tasks." %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  <aside class="space-y-6">
+    <section class="card card-body space-y-4">
+      <h2 class="card-title">Progress</h2>
+      {% include "components/progress.html" with done=project.task_done total=project.task_total %}
+      <dl class="space-y-2 text-sm">
+        <div class="flex justify-between"><dt class="text-zinc-500">Status</dt><dd>{{ project.get_status_display }}</dd></div>
+        <div class="flex justify-between"><dt class="text-zinc-500">Start</dt><dd>{{ project.start_date|date:"j M Y"|default:"—" }}</dd></div>
+        <div class="flex justify-between"><dt class="text-zinc-500">Deadline</dt><dd>{{ project.deadline|date:"j M Y"|default:"—" }}</dd></div>
+        <div class="flex justify-between"><dt class="text-zinc-500">Overdue tasks</dt><dd class="{% if project.task_overdue %}font-medium text-red-600 dark:text-red-400{% endif %}">{{ project.task_overdue }}</dd></div>
+      </dl>
+    </section>
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">Team</h2>{% if project.team %}<a href="{{ project.team.get_absolute_url }}" class="text-sm text-brand-600 hover:underline dark:text-brand-300">{{ project.team }}</a>{% endif %}</div>
+      <ul class="space-y-3 p-5">
+        {% for person in members %}
+        <li class="flex items-center gap-3"><span class="avatar">{{ person.initials }}</span><div class="text-sm"><a href="{{ person.get_absolute_url }}" class="font-medium hover:underline">{{ person }}</a>{% if person == project.team.leader %} <span class="badge badge-brand">Lead</span>{% endif %}<p class="text-xs text-zinc-500">{{ person.position|default:"" }}</p></div></li>
+        {% empty %}<li class="text-sm text-zinc-500">No team assigned.</li>{% endfor %}
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

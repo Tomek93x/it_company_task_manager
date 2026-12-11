@@ -1,0 +1,29 @@
+{% extends "layouts/app.html" %}
+{% load icons %}
+{% block title %}Teams{% endblock %}
+{% block heading %}Teams{% endblock %}
+{% block actions %}{% if user.is_admin %}<a href="{% url 'team_create' %}" class="btn btn-primary">{% icon "plus" %} New team</a>{% endif %}{% endblock %}
+{% block content %}
+{% if teams %}
+<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+  {% for team in teams %}
+  <a href="{{ team.get_absolute_url }}" class="card group p-5 transition hover:-translate-y-0.5 hover:shadow-md animate-slide-up" style="animation-delay: {{ forloop.counter0 }}0ms">
+    <div class="flex items-center gap-3">
+      <div class="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-violet-500 text-white shadow-sm">{% icon "users" "size-5" %}</div>
+      <div>
+        <h2 class="font-semibold group-hover:text-brand-600 dark:group-hover:text-brand-300">{{ team.name }}</h2>
+        <p class="text-xs text-zinc-500">Lead: {{ team.leader|default:"—" }}</p>
+      </div>
+    </div>
+    <p class="mt-3 line-clamp-2 text-sm text-zinc-500 dark:text-zinc-400">{{ team.description }}</p>
+    <div class="mt-4 flex items-center justify-between">
+      {% include "components/avatars.html" with people=team.members.all %}
+      <p class="text-xs text-zinc-500">{{ team.project_count }} project{{ team.project_count|pluralize }} · {{ team.open_tasks }} open task{{ team.open_tasks|pluralize }}</p>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">{% include "components/empty_state.html" with icon="users" title="No teams yet" text="An admin can create teams and choose their leads." %}</div>
+{% endif %}
+{% endblock %}
