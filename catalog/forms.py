@@ -1,6 +1,5 @@
-import re
-
 from django import forms
+from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
 from .models import Position, Task, TaskComment, TaskType, Worker
@@ -27,16 +26,27 @@ class WorkerForm(forms.ModelForm):
         fields = ["username", "first_name", "last_name", "email", "position", "password"]
 
     def clean_password(self):
+        # The same rules as everywhere else: settings.AUTH_PASSWORD_VALIDATORS.
         password = self.cleaned_data.get("password")
-        if len(password) < 8:
-            raise ValidationError("Password must be at least 8 characters long.")
-        if not re.search(r"[A-Z]", password):
-            raise ValidationError("Password must contain at least one uppercase letter.")
-        if not re.search(r"[a-z]", password):
-            raise ValidationError("Password must contain at least one lowercase letter.")
-        if not re.search(r"\d", password):
-            raise ValidationError("Password must contain at least one digit.")
+        validate_password(password)
         return password
+
+    def _post_clean(self):
+        super()._post_clean()
+        # Validators comparing the password with user attributes need them set.
+        password = self.cleaned_data.get("password")
+        if password:
+            try:
+                validate_password(password, self.instance)
+            except ValidationError as error:
+                self.add_error("password", error)
+
+    def save(self, commit=True):
+        worker = super().save(commit=False)
+        worker.set_password(self.cleaned_data["password"])
+        if commit:
+            worker.save()
+        return worker
 
 
 class TaskTypeForm(forms.ModelForm):

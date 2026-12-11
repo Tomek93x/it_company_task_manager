@@ -32,12 +32,6 @@ class AddWorkerView(ManagerRequiredMixin, CreateView):
     template_name = "add_worker.html"
     success_url = reverse_lazy("home")
 
-    def form_valid(self, form):
-        worker = form.save(commit=False)
-        worker.set_password(form.cleaned_data["password"])
-        worker.save()
-        return super().form_valid(form)
-
 
 class AddPositionView(ManagerRequiredMixin, CreateView):
     model = Position
