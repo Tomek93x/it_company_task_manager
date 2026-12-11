@@ -133,6 +133,17 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# The account behind the one-click "Try the demo" button (seed_demo).
+DEMO_USERNAME = os.environ.get("DEMO_USERNAME", "demo")
+DEMO_ENABLED = env_bool("DEMO_ENABLED", True)
+
+# Attachments: size limit and allowed extensions.
+ATTACHMENT_MAX_BYTES = int(os.environ.get("ATTACHMENT_MAX_MB", "5")) * 1024 * 1024
+ATTACHMENT_EXTENSIONS = [
+    "pdf", "png", "jpg", "jpeg", "gif", "webp", "txt", "md", "csv", "log", "json",
+    "zip", "docx", "xlsx", "pptx", "odt", "ods",
+]  # fmt: skip
+
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "login"

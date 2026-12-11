@@ -24,6 +24,7 @@ select = [
 ]
 ignore = [
     "RUF012",  # Django Meta/class attributes are mutable by design
+    "PT018",   # `assert a and b` reads fine for related permission checks
 ]
 
 [tool.ruff.lint.per-file-ignores]

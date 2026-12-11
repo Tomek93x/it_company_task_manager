@@ -3,7 +3,16 @@ import datetime
 import factory
 from django.utils import timezone
 
-from catalog.models import Position, Task, TaskComment, TaskType, Worker
+from catalog.models import (
+    Label,
+    Position,
+    Project,
+    Task,
+    TaskComment,
+    TaskType,
+    Team,
+    Worker,
+)
 
 
 class PositionFactory(factory.django.DjangoModelFactory):
@@ -36,6 +45,31 @@ class WorkerFactory(factory.django.DjangoModelFactory):
     password = factory.django.Password("Secret123")
 
 
+class TeamFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Team
+        django_get_or_create = ("name",)
+
+    name = factory.Sequence(lambda n: f"Team {n}")
+
+
+class ProjectFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Project
+        django_get_or_create = ("name",)
+
+    name = factory.Sequence(lambda n: f"Project {n}")
+    team = factory.SubFactory(TeamFactory)
+
+
+class LabelFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Label
+        django_get_or_create = ("name",)
+
+    name = factory.Sequence(lambda n: f"label-{n}")
+
+
 class TaskFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = Task
@@ -50,6 +84,11 @@ class TaskFactory(factory.django.DjangoModelFactory):
     def assignees(self, create, extracted, **kwargs):
         if create and extracted:
             self.assignees.set(extracted)
+
+    @factory.post_generation
+    def labels(self, create, extracted, **kwargs):
+        if create and extracted:
+            self.labels.set(extracted)
 
 
 class TaskCommentFactory(factory.django.DjangoModelFactory):

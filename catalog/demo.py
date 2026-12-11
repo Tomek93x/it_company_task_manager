@@ -1,21 +1,32 @@
-"""Demo data: a small software house with people, tasks and comments.
+"""Demo data: a small software house with teams, projects, people and tasks.
 
 `seed()` is idempotent (safe on every deploy); `reset()` wipes everything
 and seeds again (nightly in production, so visitors always see clean data).
-Deadlines are relative to today, so the demo never goes stale.
+Dates are relative to today, so the demo never goes stale.
 """
 
 import datetime
+import itertools
 import random
 
-from django.contrib.auth.models import Group
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
-from catalog.models import Position, Task, TaskComment, TaskType, Worker
+from catalog.models import (
+    Activity,
+    Attachment,
+    Label,
+    Position,
+    Project,
+    Task,
+    TaskComment,
+    TaskType,
+    Team,
+    Worker,
+)
 
 COMPANY = "Nimbus Software"
-DEMO_USERNAME = "demo"
 
 POSITIONS = [
     "Engineering Manager",
@@ -30,42 +41,262 @@ POSITIONS = [
 
 TASK_TYPES = ["Feature", "Bug", "Refactoring", "Research", "DevOps", "Design", "QA"]
 
-# username, first name, last name, position
-PEOPLE = [
-    ("demo", "Alex", "Morgan", "Engineering Manager"),
-    ("anna.nowak", "Anna", "Nowak", "Backend Developer"),
-    ("piotr.wisniewski", "Piotr", "Wiśniewski", "Backend Developer"),
-    ("maria.kowalczyk", "Maria", "Kowalczyk", "Frontend Developer"),
-    ("tomasz.lewandowski", "Tomasz", "Lewandowski", "Frontend Developer"),
-    ("kasia.zielinska", "Katarzyna", "Zielińska", "QA Engineer"),
-    ("jakub.wojcik", "Jakub", "Wójcik", "DevOps Engineer"),
-    ("ola.kaminska", "Aleksandra", "Kamińska", "UX Designer"),
-    ("michal.szymanski", "Michał", "Szymański", "Mobile Developer"),
-    ("ewa.dabrowska", "Ewa", "Dąbrowska", "Product Owner"),
-    ("lukas.meyer", "Lukas", "Meyer", "Backend Developer"),
-    ("sofia.rossi", "Sofia", "Rossi", "QA Engineer"),
+LABELS = [
+    ("backend", Label.Color.VIOLET),
+    ("frontend", Label.Color.SKY),
+    ("mobile", Label.Color.PINK),
+    ("security", Label.Color.RED),
+    ("performance", Label.Color.AMBER),
+    ("tech-debt", Label.Color.SLATE),
+    ("customer", Label.Color.GREEN),
 ]
 
-# name, type, priority, days to deadline, done
+# name, description, lead username
+TEAMS = [
+    ("Web & Mobile", "Customer portal, mobile apps and the design system.", "demo"),
+    ("Platform", "APIs, billing and integrations with payment providers.", "anna.nowak"),
+    ("Quality & Ops", "Test automation, CI/CD, infrastructure and monitoring.", "jakub.wojcik"),
+]
+
+# username, first name, last name, position, team, role
+PEOPLE = [
+    ("demo", "Alex", "Morgan", "Engineering Manager", "Web & Mobile", Worker.Role.LEAD),
+    ("anna.nowak", "Anna", "Nowak", "Backend Developer", "Platform", Worker.Role.LEAD),
+    ("jakub.wojcik", "Jakub", "Wójcik", "DevOps Engineer", "Quality & Ops", Worker.Role.LEAD),
+    ("ewa.dabrowska", "Ewa", "Dąbrowska", "Product Owner", None, Worker.Role.ADMIN),
+    ("maria.kowalczyk", "Maria", "Kowalczyk", "Frontend Developer", "Web & Mobile", None),
+    ("tomasz.lewandowski", "Tomasz", "Lewandowski", "Frontend Developer", "Web & Mobile", None),
+    ("michal.szymanski", "Michał", "Szymański", "Mobile Developer", "Web & Mobile", None),
+    ("ola.kaminska", "Aleksandra", "Kamińska", "UX Designer", "Web & Mobile", None),
+    ("piotr.wisniewski", "Piotr", "Wiśniewski", "Backend Developer", "Platform", None),
+    ("lukas.meyer", "Lukas", "Meyer", "Backend Developer", "Platform", None),
+    ("kasia.zielinska", "Katarzyna", "Zielińska", "QA Engineer", "Quality & Ops", None),
+    ("sofia.rossi", "Sofia", "Rossi", "QA Engineer", "Quality & Ops", None),
+]
+
+# name, team, status, days from today to the deadline, description
+PROJECTS = [
+    (
+        "Customer Portal 2.0",
+        "Web & Mobile",
+        Project.Status.ACTIVE,
+        24,
+        "New self-service portal: invoices, users and usage reports.",
+    ),
+    (
+        "Mobile App",
+        "Web & Mobile",
+        Project.Status.ACTIVE,
+        45,
+        "iOS and Android app for field technicians.",
+    ),
+    (
+        "Payments API",
+        "Platform",
+        Project.Status.ACTIVE,
+        12,
+        "Second payment provider, webhooks and refunds.",
+    ),
+    (
+        "Billing Revamp",
+        "Platform",
+        Project.Status.ON_HOLD,
+        70,
+        "Splitting billing out of the monolith.",
+    ),
+    (
+        "CI/CD & Observability",
+        "Quality & Ops",
+        Project.Status.ACTIVE,
+        30,
+        "Faster pipelines, dashboards and alerting.",
+    ),
+]
+
+S = Task.Status
+P = Task.Priority
+# name, project, type, priority, status, days to deadline, labels
 TASKS = [
-    ("Payment gateway: retry failed webhooks", "Feature", 4, 3, False),
-    ("Fix rounding of VAT on invoices", "Bug", 4, -2, False),
-    ("Migrate CI to GitHub Actions", "DevOps", 3, 5, False),
-    ("Onboarding screens for the mobile app", "Design", 2, 12, False),
-    ("Search: filter by date range", "Feature", 3, 9, False),
-    ("Dark mode for the customer portal", "Feature", 2, 20, False),
-    ("Load test the reporting API", "QA", 3, 6, False),
-    ("Split the monolith's billing module", "Refactoring", 2, 30, False),
-    ("Evaluate a feature-flag service", "Research", 1, 15, False),
-    ("Push notifications on Android 15", "Bug", 3, 1, False),
-    ("Accessibility audit of the checkout", "QA", 2, -5, False),
-    ("Database backups to object storage", "DevOps", 4, 2, False),
-    ("Export reports to CSV", "Feature", 2, -10, True),
-    ("Remove unused feature toggles", "Refactoring", 1, -3, True),
-    ("Design system: button variants", "Design", 2, -7, True),
-    ("Upgrade Django to 5.2 LTS", "DevOps", 3, -14, True),
-    ("Crash on login with expired token", "Bug", 4, -1, True),
-    ("Customer interviews summary", "Research", 1, 25, False),
+    (
+        "Invoice list with filters",
+        "Customer Portal 2.0",
+        "Feature",
+        P.HIGH,
+        S.IN_PROGRESS,
+        4,
+        ["frontend", "customer"],
+    ),
+    (
+        "Dark mode for the portal",
+        "Customer Portal 2.0",
+        "Feature",
+        P.NORMAL,
+        S.TODO,
+        20,
+        ["frontend"],
+    ),
+    (
+        "Fix rounding of VAT on invoices",
+        "Customer Portal 2.0",
+        "Bug",
+        P.URGENT,
+        S.IN_PROGRESS,
+        -2,
+        ["backend", "customer"],
+    ),
+    (
+        "Accessibility audit of the checkout",
+        "Customer Portal 2.0",
+        "QA",
+        P.HIGH,
+        S.TODO,
+        -5,
+        ["frontend"],
+    ),
+    (
+        "Usage report charts",
+        "Customer Portal 2.0",
+        "Feature",
+        P.NORMAL,
+        S.REVIEW,
+        6,
+        ["frontend", "customer"],
+    ),
+    (
+        "Design system: button variants",
+        "Customer Portal 2.0",
+        "Design",
+        P.LOW,
+        S.DONE,
+        -7,
+        ["frontend"],
+    ),
+    (
+        "Export reports to CSV",
+        "Customer Portal 2.0",
+        "Feature",
+        P.NORMAL,
+        S.DONE,
+        -10,
+        ["customer"],
+    ),
+    ("Session timeout warning", "Customer Portal 2.0", "Feature", P.LOW, S.TODO, 15, ["security"]),
+    ("Onboarding screens", "Mobile App", "Design", P.NORMAL, S.IN_PROGRESS, 12, ["mobile"]),
+    ("Push notifications on Android 15", "Mobile App", "Bug", P.HIGH, S.TODO, 1, ["mobile"]),
+    (
+        "Offline mode for work orders",
+        "Mobile App",
+        "Feature",
+        P.HIGH,
+        S.TODO,
+        28,
+        ["mobile", "performance"],
+    ),
+    (
+        "Crash on login with expired token",
+        "Mobile App",
+        "Bug",
+        P.URGENT,
+        S.DONE,
+        -1,
+        ["mobile", "security"],
+    ),
+    (
+        "Photo upload compression",
+        "Mobile App",
+        "Feature",
+        P.NORMAL,
+        S.REVIEW,
+        3,
+        ["mobile", "performance"],
+    ),
+    ("Retry failed webhooks", "Payments API", "Feature", P.URGENT, S.IN_PROGRESS, 3, ["backend"]),
+    ("Refunds endpoint", "Payments API", "Feature", P.HIGH, S.TODO, 8, ["backend", "customer"]),
+    (
+        "Idempotency keys for payments",
+        "Payments API",
+        "Feature",
+        P.HIGH,
+        S.REVIEW,
+        2,
+        ["backend", "security"],
+    ),
+    ("Provider sandbox contract tests", "Payments API", "QA", P.NORMAL, S.TODO, 9, ["backend"]),
+    (
+        "Rate limiting per merchant",
+        "Payments API",
+        "Feature",
+        P.NORMAL,
+        S.DONE,
+        -4,
+        ["backend", "security"],
+    ),
+    (
+        "Split the billing module",
+        "Billing Revamp",
+        "Refactoring",
+        P.NORMAL,
+        S.TODO,
+        60,
+        ["backend", "tech-debt"],
+    ),
+    (
+        "Remove unused feature toggles",
+        "Billing Revamp",
+        "Refactoring",
+        P.LOW,
+        S.DONE,
+        -3,
+        ["tech-debt"],
+    ),
+    ("Evaluate an event bus", "Billing Revamp", "Research", P.LOW, S.TODO, 40, ["backend"]),
+    (
+        "Migrate CI to GitHub Actions",
+        "CI/CD & Observability",
+        "DevOps",
+        P.HIGH,
+        S.IN_PROGRESS,
+        5,
+        ["performance"],
+    ),
+    (
+        "Database backups to object storage",
+        "CI/CD & Observability",
+        "DevOps",
+        P.URGENT,
+        S.TODO,
+        2,
+        ["security"],
+    ),
+    (
+        "Load test the reporting API",
+        "CI/CD & Observability",
+        "QA",
+        P.HIGH,
+        S.TODO,
+        -1,
+        ["performance"],
+    ),
+    (
+        "Grafana dashboard for API latency",
+        "CI/CD & Observability",
+        "DevOps",
+        P.NORMAL,
+        S.REVIEW,
+        7,
+        ["performance"],
+    ),
+    (
+        "Upgrade Django to 5.2 LTS",
+        "CI/CD & Observability",
+        "DevOps",
+        P.HIGH,
+        S.DONE,
+        -14,
+        ["backend", "tech-debt"],
+    ),
+    ("Flaky end-to-end tests", "CI/CD & Observability", "QA", P.NORMAL, S.TODO, 10, ["tech-debt"]),
+    ("Customer interviews summary", None, "Research", P.LOW, S.TODO, 25, ["customer"]),
 ]
 
 COMMENTS = [
@@ -75,61 +306,146 @@ COMMENTS = [
     "Reproduced on staging, the logs are in the ticket.",
     "Let's pair on this tomorrow morning.",
     "Done on my side, moving it to review.",
+    "The customer confirmed the expected behaviour.",
 ]
+
+
+def demo_username():
+    return settings.DEMO_USERNAME
 
 
 @transaction.atomic
 def seed():
     """Create the demo company unless it already exists. Returns True if created."""
-    if Worker.objects.filter(username=DEMO_USERNAME).exists():
+    if Worker.objects.filter(username=demo_username()).exists():
         return False
     rng = random.Random(42)
     today = timezone.localdate()
+    now = timezone.now()
 
     positions = {name: Position.objects.get_or_create(name=name)[0] for name in POSITIONS}
     types = {name: TaskType.objects.get_or_create(name=name)[0] for name in TASK_TYPES}
-    managers, _ = Group.objects.get_or_create(name="Manager")
+    labels = {
+        name: Label.objects.get_or_create(name=name, defaults={"color": color})[0]
+        for name, color in LABELS
+    }
+    teams = {
+        name: Team.objects.create(name=name, description=description)
+        for name, description, _lead in TEAMS
+    }
 
-    people = []
-    for username, first, last, position in PEOPLE:
+    people = {}
+    for username, first, last, position, team, role in PEOPLE:
         worker = Worker(
-            username=username,
+            username=demo_username() if username == "demo" else username,
             first_name=first,
             last_name=last,
             email=f"{username}@nimbus.example",
             position=positions[position],
+            team=teams.get(team),
+            role=role or Worker.Role.MEMBER,
         )
         # Nobody logs in with a password: the demo uses the one-click button.
         worker.set_unusable_password()
         worker.save()
-        people.append(worker)
-    demo = people[0]
-    demo.groups.add(managers)
+        people[username] = worker
+    for name, _description, lead in TEAMS:
+        teams[name].leader = people[lead]
+        teams[name].save(update_fields=["leader"])
 
-    for name, type_name, priority, days, done in TASKS:
+    projects = {
+        name: Project.objects.create(
+            name=name,
+            team=teams[team],
+            status=status,
+            start_date=today - datetime.timedelta(days=30),
+            deadline=today + datetime.timedelta(days=days),
+            description=description,
+        )
+        for name, team, status, days, description in PROJECTS
+    }
+
+    order = {}
+    for name, project_name, type_name, priority, status, days, label_names in TASKS:
+        project = projects.get(project_name)
+        team = project.team if project else teams["Web & Mobile"]
+        members = list(team.members.all())
+        created = now - datetime.timedelta(days=rng.randint(3, 20), hours=rng.randint(0, 8))
+        key = (status, project_name)
+        order[key] = order.get(key, 0) + 1
         task = Task.objects.create(
             name=name,
-            description=f"{name}. Acceptance criteria are in the project wiki.",
+            description=(
+                f"{name}.\n\nAcceptance criteria and designs are linked in the "
+                "project wiki. Ping the team lead if anything is unclear."
+            ),
             deadline=today + datetime.timedelta(days=days),
             priority=priority,
+            status=status,
             task_type=types[type_name],
-            is_completed=done,
+            project=project,
+            board_order=order[key],
+            created_by=team.leader,
+            created_at=created,
         )
-        team = rng.sample(people[1:], k=rng.randint(1, 3))
-        if rng.random() < 0.3:
-            team.append(demo)
-        task.assignees.set(team)
-        for text in rng.sample(COMMENTS, k=rng.randint(0, 3)):
-            TaskComment.objects.create(task=task, author=rng.choice(team), text=text)
+        task.labels.set(labels[label] for label in label_names)
+        assignees = rng.sample(members, k=min(len(members), rng.randint(1, 2)))
+        task.assignees.set(assignees)
+        _history(task, team.leader, assignees, created, rng)
     return True
+
+
+def _history(task, lead, assignees, created, rng):
+    """A believable activity log: created, assigned, moved, comments."""
+    entries = [Activity(task=task, actor=lead, verb=Activity.Verb.CREATED, created_at=created)]
+    entries.append(
+        Activity(
+            task=task,
+            actor=lead,
+            verb=Activity.Verb.UPDATED,
+            changes={"assignees": {"added": [str(p) for p in assignees], "removed": []}},
+            created_at=created + datetime.timedelta(minutes=5),
+        )
+    )
+    steps = {
+        Task.Status.IN_PROGRESS: ["To do", "In progress"],
+        Task.Status.REVIEW: ["To do", "In progress", "Review"],
+        Task.Status.DONE: ["To do", "In progress", "Review", "Done"],
+    }.get(task.status, ["To do"])
+    moment = created + datetime.timedelta(hours=2)
+    for old, new in itertools.pairwise(steps):
+        moment += datetime.timedelta(hours=rng.randint(4, 30))
+        entries.append(
+            Activity(
+                task=task,
+                actor=rng.choice(assignees),
+                verb=Activity.Verb.MOVED,
+                changes={"status": [old, new]},
+                created_at=min(moment, timezone.now()),
+            )
+        )
+    Activity.objects.bulk_create(entries)
+    for text in rng.sample(COMMENTS, k=rng.randint(0, 3)):
+        author = rng.choice([*assignees, lead])
+        TaskComment.objects.create(task=task, author=author, text=text)
+        Activity.objects.create(
+            task=task, actor=author, verb=Activity.Verb.COMMENTED, changes={"text": text}
+        )
+    # Activity.created_at is auto_now_add: set the real moments afterwards.
+    for entry in entries:
+        Activity.objects.filter(pk=entry.pk).update(created_at=entry.created_at)
 
 
 @transaction.atomic
 def reset():
-    """Delete all demo data (not superusers) and seed again."""
-    TaskComment.objects.all().delete()
+    """Delete all data except superusers and seed again."""
+    for attachment in Attachment.objects.all():
+        attachment.delete()  # also removes the file (signal)
     Task.objects.all().delete()
+    Project.objects.all().delete()
+    Team.objects.all().delete()
     Worker.objects.filter(is_superuser=False).delete()
-    TaskType.objects.all().delete()
-    Position.objects.all().delete()
-    return seed()
+    for model in (Label, TaskType, Position):
+        model.objects.all().delete()
+    seed()
+    return True

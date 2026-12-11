@@ -58,7 +58,17 @@ class TaskTypeForm(forms.ModelForm):
 class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
-        fields = ["name", "description", "deadline", "priority", "task_type", "assignees"]
+        fields = [
+            "name",
+            "description",
+            "project",
+            "status",
+            "priority",
+            "deadline",
+            "task_type",
+            "assignees",
+            "labels",
+        ]
         widgets = {
             "deadline": forms.DateInput(attrs={"type": "date"}),
         }

@@ -16,7 +16,9 @@ def test_seed_creates_the_demo_company(capsys):
     assert Worker.objects.count() == len(demo.PEOPLE)
     assert Task.objects.count() == len(demo.TASKS)
     assert TaskComment.objects.exists()
-    assert Task.objects.filter(deadline__lt=timezone.localdate(), is_completed=False).exists()
+    assert Task.objects.filter(
+        deadline__lt=timezone.localdate(), status__in=["todo", "in_progress"]
+    ).exists()
     assert not Worker.objects.get(username="demo").has_usable_password()
 
 

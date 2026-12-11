@@ -4,14 +4,21 @@ from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView, TemplateView
 
+from . import permissions
 from .forms import PositionForm, TaskCommentForm, TaskForm, TaskTypeForm, WorkerForm
 from .models import Position, Task, TaskType, Worker
 
 
-class ManagerRequiredMixin(UserPassesTestMixin):
+class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """People and dictionaries: admins only (was: the "Manager" group)."""
+
     def test_func(self):
-        user = self.request.user
-        return user.is_superuser or user.groups.filter(name="Manager").exists()
+        return permissions.can_manage_people(self.request.user)
+
+
+class TaskCreatorRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    def test_func(self):
+        return permissions.can_create_task(self.request.user)
 
 
 class HomeView(LoginRequiredMixin, TemplateView):
@@ -26,28 +33,28 @@ class HomeView(LoginRequiredMixin, TemplateView):
         return context
 
 
-class AddWorkerView(ManagerRequiredMixin, CreateView):
+class AddWorkerView(AdminRequiredMixin, CreateView):
     model = Worker
     form_class = WorkerForm
     template_name = "add_worker.html"
     success_url = reverse_lazy("home")
 
 
-class AddPositionView(ManagerRequiredMixin, CreateView):
+class AddPositionView(AdminRequiredMixin, CreateView):
     model = Position
     form_class = PositionForm
     template_name = "add_position.html"
     success_url = reverse_lazy("home")
 
 
-class AddTaskTypeView(ManagerRequiredMixin, CreateView):
+class AddTaskTypeView(AdminRequiredMixin, CreateView):
     model = TaskType
     form_class = TaskTypeForm
     template_name = "add_task_type.html"
     success_url = reverse_lazy("home")
 
 
-class AddTaskView(ManagerRequiredMixin, CreateView):
+class AddTaskView(TaskCreatorRequiredMixin, CreateView):
     model = Task
     form_class = TaskForm
     template_name = "add_task.html"
