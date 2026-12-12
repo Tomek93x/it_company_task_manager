@@ -67,14 +67,40 @@ jobs:
       - name: pytest with coverage (fails under 90%)
         run: pytest --cov --cov-report=term-missing:skip-covered
 
-  image:
-    name: Docker image
-    needs: [lint, test]
+  chart:
+    name: Helm chart
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - run: helm lint deploy/helm/task-manager -f deploy/helm/values-prod.yaml
+      - name: Manifests match the Kubernetes schema
+        run: |
+          helm template task-manager deploy/helm/task-manager -n tasks \
+            -f deploy/helm/values-prod.yaml --set image.tag=sha-ci > rendered.yaml
+          docker run --rm -v "$PWD:/w" ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary /w/rendered.yaml
+
+  image:
+    name: Docker image
+    needs: [lint, test, chart]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # publish to GHCR (only on pushes to main)
+    env:
+      PUBLISH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=sha
+            type=raw,value=latest,enable={{is_default_branch}}
+      - name: Build
+        uses: docker/build-push-action@v6
         with:
           context: .
           load: true
@@ -90,3 +116,20 @@ jobs:
           docker exec smoke python manage.py migrate -v0
           docker exec smoke python manage.py seed_demo
           curl -fsS localhost:8000/ready/
+          curl -fsS localhost:8000/ | grep -q "Wypróbuj demo"
+          docker exec smoke celery -A it_company_task_manager inspect --help > /dev/null
+      - uses: docker/login-action@v3
+        if: env.PUBLISH == 'true'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Publish to GHCR (main only)
+        if: env.PUBLISH == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha

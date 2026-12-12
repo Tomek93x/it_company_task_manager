@@ -1,0 +1,44 @@
+{{- /*
+A new Job for every release revision (Jobs are immutable). Not a Helm hook on purpose: a
+pre-install hook would run before the ConfigMap of the same release exists. The other pods
+wait in an init container until the schema is at the revision their image expects.
+*/ -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "tm.fullname" . }}-migrate-{{ .Release.Revision }}
+  labels:
+    {{- include "tm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migrate
+spec:
+  backoffLimit: 4
+  ttlSecondsAfterFinished: {{ .Values.migrations.ttlSecondsAfterFinished }}
+  template:
+    metadata:
+      labels: {{- include "tm.selector" (dict "root" . "component" "migrate") | nindent 8 }}
+    spec:
+      restartPolicy: OnFailure
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext: {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      initContainers:
+        {{- include "tm.waitForDb" (dict "root" . "migrated" false) | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "tm.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["sh", "-c"]
+          args:
+            - >-
+              python manage.py migrate --noinput
+              {{- if .Values.migrations.seed }}
+              && python manage.py seed_demo
+              {{- end }}
+          {{- include "tm.env" . | nindent 10 }}
+          securityContext: {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+          resources: {{- toYaml .Values.migrations.resources | nindent 12 }}
+      volumes:
+        - {name: tmp, emptyDir: {}}

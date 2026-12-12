@@ -1,0 +1,90 @@
+# Task Manager Helm chart. Secrets never go into this file: see `secrets` below and
+# docs/deploy.md.
+
+image:
+  repository: ghcr.io/tomek93x/it_company_task_manager
+  tag: ""  # defaults to the chart appVersion; deploy the sha-<commit> tag from CI
+  pullPolicy: IfNotPresent
+imagePullSecrets: []  # e.g. [{name: ghcr}] if the GHCR package were private
+
+# Non-secret settings for every pod, as environment variables. ALLOWED_HOSTS and
+# CSRF_TRUSTED_ORIGINS are derived from ingress.host.
+config:
+  DEBUG: "0"
+  BEHIND_HTTPS_PROXY: "1"  # Traefik terminates TLS: trust X-Forwarded-Proto, secure cookies
+  NUM_PROXIES: "1"         # API throttles use the visitor address from X-Forwarded-For
+  MEDIA_ROOT: /vol/media
+  DEMO_ENABLED: "1"        # one-click demo login and the nightly demo reset (Celery beat)
+  ATTACHMENT_MAX_MB: "5"
+  THROTTLE_ANON: 60/hour
+  THROTTLE_USER: 2000/hour
+  DB_CONN_MAX_AGE: "60"
+  LOG_LEVEL: INFO
+
+secrets:
+  # Name of a Secret created with kubectl (docs/deploy.md). Keys read from it:
+  #   DJANGO_SECRET_KEY, DATABASE_URL (postgresql://...), REDIS_URL (redis://...).
+  existingSecret: task-manager-secrets
+  # Local testing only (k3d): render a Secret from these values. Never commit real values.
+  create: false
+  values: {}
+
+ingress:
+  enabled: true
+  className: traefik  # bundled with k3s
+  host: tasks.example.com
+  tls:
+    enabled: true
+    secretName: task-manager-tls
+    clusterIssuer: letsencrypt-prod
+  annotations: {}
+  # Attachments can be up to ATTACHMENT_MAX_MB; Traefik has no body limit by default.
+
+web:
+  replicas: 1
+  resources:
+    requests: {cpu: 50m, memory: 192Mi}
+    limits: {memory: 448Mi}
+
+# Celery worker: notifications fan-out, deadline reminders, demo reset.
+worker:
+  enabled: true
+  concurrency: 2
+  resources:
+    requests: {cpu: 20m, memory: 160Mi}
+    limits: {memory: 384Mi}
+
+# Celery beat: the schedule (hourly reminders, nightly demo reset, cleanup). Exactly one.
+beat:
+  enabled: true
+  resources:
+    requests: {cpu: 10m, memory: 96Mi}
+    limits: {memory: 192Mi}
+
+media:
+  # Task attachments. local-path (k3s default) keeps them on the node's disk; web and
+  # worker run on the same node, so a ReadWriteOnce volume serves both.
+  persistence: true
+  size: 1Gi
+  storageClass: ""
+
+migrations:
+  # A Job per release revision: `migrate`, then the idempotent demo seed. Web, worker
+  # and beat wait in an init container until the schema matches their image.
+  seed: true
+  ttlSecondsAfterFinished: 86400
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 384Mi}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile: {type: RuntimeDefault}
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: {drop: [ALL]}

@@ -1,0 +1,11 @@
+Task Manager {{ .Chart.AppVersion }} (image {{ include "tm.image" . }})
+
+  kubectl -n {{ .Release.Namespace }} get pods          # web, worker, beat Running; migrate-{{ .Release.Revision }} Completed
+  kubectl -n {{ .Release.Namespace }} logs job/{{ include "tm.fullname" . }}-migrate-{{ .Release.Revision }} -c migrate
+  kubectl -n {{ .Release.Namespace }} logs deploy/{{ include "tm.fullname" . }}-beat
+{{- if .Values.ingress.enabled }}
+  curl -I {{ if .Values.ingress.tls.enabled }}https{{ else }}http{{ end }}://{{ .Values.ingress.host }}/health/
+{{- end }}
+
+Administrator account:
+  kubectl -n {{ .Release.Namespace }} exec -it deploy/{{ include "tm.fullname" . }}-web -- python manage.py createsuperuser

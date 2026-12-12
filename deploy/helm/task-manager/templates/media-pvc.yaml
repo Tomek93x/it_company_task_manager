@@ -1,0 +1,17 @@
+{{- if .Values.media.persistence }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "tm.fullname" . }}-media
+  labels: {{- include "tm.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep  # attachments survive `helm uninstall`
+spec:
+  accessModes: [ReadWriteOnce]
+  {{- with .Values.media.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.media.size }}
+{{- end }}

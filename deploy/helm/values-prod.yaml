@@ -1,0 +1,9 @@
+# Production values for tasks.tomaszherman.eu on the shared-infra server (docs/deploy.md).
+# Secrets (DJANGO_SECRET_KEY, DATABASE_URL to the shared Postgres, REDIS_URL to the shared
+# Redis, database /1) come from the Secret task-manager-secrets, created with kubectl.
+ingress:
+  host: tasks.tomaszherman.eu
+  tls:
+    clusterIssuer: letsencrypt-prod
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: infra-redirect-https@kubernetescrd

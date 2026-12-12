@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tm.fullname" . }}-web
+  labels:
+    {{- include "tm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  replicas: {{ .Values.web.replicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels: {{- include "tm.selector" (dict "root" . "component" "web") | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "tm.selector" (dict "root" . "component" "web") | nindent 8 }}
+      annotations: {{- include "tm.podAnnotations" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext: {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      initContainers:
+        {{- include "tm.waitForDb" (dict "root" . "migrated" true) | nindent 8 }}
+      containers:
+        - name: web
+          image: {{ include "tm.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # The image CMD: gunicorn, 2 workers x 2 threads.
+          ports:
+            - {name: http, containerPort: 8000}
+          {{- include "tm.env" . | nindent 10 }}
+          # /health/ and /ready/ are answered before the ALLOWED_HOSTS check, so probing
+          # by pod IP works.
+          startupProbe:
+            httpGet: {path: /health/, port: http}
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: {path: /health/, port: http}
+            periodSeconds: 20
+          readinessProbe:
+            httpGet: {path: /ready/, port: http}
+            periodSeconds: 10
+          securityContext: {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: media, mountPath: {{ .Values.config.MEDIA_ROOT }}}
+          resources: {{- toYaml .Values.web.resources | nindent 12 }}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+        {{- include "tm.mediaVolume" . | nindent 8 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "tm.fullname" . }}-web
+  labels: {{- include "tm.labels" . | nindent 4 }}
+spec:
+  selector: {{- include "tm.selector" (dict "root" . "component" "web") | nindent 4 }}
+  ports:
+    - {name: http, port: 80, targetPort: http}

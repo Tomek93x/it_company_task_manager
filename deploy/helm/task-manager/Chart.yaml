@@ -1,0 +1,9 @@
+apiVersion: v2
+name: task-manager
+description: IT Company Task Manager - Django + HTMX app with Celery worker and beat (gunicorn, shared PostgreSQL and Redis)
+type: application
+version: 0.1.0
+appVersion: "2.0.0"
+home: https://github.com/Tomek93x/it_company_task_manager
+sources:
+  - https://github.com/Tomek93x/it_company_task_manager

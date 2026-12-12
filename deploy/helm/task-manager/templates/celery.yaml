@@ -1,0 +1,60 @@
+{{- /*
+Celery worker and beat. Beat must run exactly once (Recreate, one replica), or every
+scheduled job would run twice. Its schedule state lives in /tmp: losing it on restart
+only means the next run is computed afresh.
+*/ -}}
+{{- range $name := list "worker" "beat" }}
+{{- $component := index $.Values $name }}
+{{- if $component.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tm.fullname" $ }}-{{ $name }}
+  labels:
+    {{- include "tm.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $name }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {{- include "tm.selector" (dict "root" $ "component" $name) | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "tm.selector" (dict "root" $ "component" $name) | nindent 8 }}
+      annotations: {{- include "tm.podAnnotations" $ | nindent 8 }}
+    spec:
+      {{- with $.Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext: {{- toYaml $.Values.podSecurityContext | nindent 8 }}
+      terminationGracePeriodSeconds: 30
+      initContainers:
+        {{- include "tm.waitForDb" (dict "root" $ "migrated" true) | nindent 8 }}
+      containers:
+        - name: {{ $name }}
+          image: {{ include "tm.image" $ }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          {{- if eq $name "worker" }}
+          command: ["celery", "-A", "it_company_task_manager", "worker", "--loglevel=info",
+                    "--concurrency={{ $component.concurrency }}", "--without-gossip", "--without-mingle"]
+          {{- else }}
+          command: ["celery", "-A", "it_company_task_manager", "beat", "--loglevel=info",
+                    "--schedule=/tmp/celerybeat-schedule", "--pidfile="]
+          {{- end }}
+          {{- include "tm.env" $ | nindent 10 }}
+          securityContext: {{- toYaml $.Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            {{- if eq $name "worker" }}
+            # The demo reset deletes attachment files.
+            - {name: media, mountPath: {{ $.Values.config.MEDIA_ROOT }}}
+            {{- end }}
+          resources: {{- toYaml $component.resources | nindent 12 }}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+        {{- if eq $name "worker" }}
+        {{- include "tm.mediaVolume" $ | nindent 8 }}
+        {{- end }}
+{{- end }}
+{{- end }}
