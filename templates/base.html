@@ -16,6 +16,7 @@
   {% block head %}{% endblock %}
 </head>
 <body class="min-h-full {% block body_class %}{% endblock %}">
+  <div id="progress" class="progress-bar" aria-hidden="true"></div>
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn btn-primary">Skip to content</a>
   {% block body %}{% endblock %}
   <div id="toasts" class="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4 sm:inset-x-auto sm:right-4 sm:items-end" role="status" aria-live="polite"></div>

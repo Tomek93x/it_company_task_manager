@@ -193,6 +193,16 @@
   .table td { @apply border-t border-zinc-100 px-4 py-3 align-middle dark:border-zinc-800; }
   .table tbody tr { @apply transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40; }
 
+  /* Thin top bar while HTMX requests run (app.js toggles html.is-loading) */
+  .progress-bar {
+    @apply pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5 origin-left scale-x-0 bg-brand-500 opacity-0;
+    transition: transform 0.4s ease, opacity 0.3s ease 0.2s;
+  }
+  .is-loading .progress-bar {
+    @apply scale-x-75 opacity-100;
+    transition: transform 8s cubic-bezier(0.1, 0.7, 0.2, 1), opacity 0.1s;
+  }
+
   /* Loading skeletons */
   .skeleton {
     @apply rounded-lg animate-shimmer;

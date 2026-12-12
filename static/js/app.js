@@ -106,3 +106,26 @@ document.addEventListener("submit", function (event) {
   button.setAttribute("aria-busy", "true");
   button.querySelector("span").textContent = button.dataset.loadingText;
 });
+
+// Top progress bar for HTMX requests (shown only if a request takes > 150 ms).
+(function () {
+  var active = 0;
+  var timer = null;
+  var root = document.documentElement;
+  function start() {
+    active += 1;
+    if (active === 1) timer = setTimeout(function () { root.classList.add("is-loading"); }, 150);
+  }
+  function stop() {
+    active = Math.max(0, active - 1);
+    if (active === 0) {
+      clearTimeout(timer);
+      root.classList.remove("is-loading");
+    }
+  }
+  function background(event) {
+    return event.detail.elt && event.detail.elt.closest("#bell");
+  }
+  document.addEventListener("htmx:beforeRequest", function (e) { if (!background(e)) start(); });
+  document.addEventListener("htmx:afterRequest", function (e) { if (!background(e)) stop(); });
+})();

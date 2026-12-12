@@ -68,3 +68,14 @@ def test_wait_for_db_gives_up(monkeypatch):
 
     with pytest.raises(CommandError, match="could not connect"):
         call_command("wait_for_db", "--timeout", "0", "--interval", "0")
+
+
+def test_security_headers(client):
+    response = client.get("/login/")
+    assert "script-src 'self';" in response["Content-Security-Policy"]
+    assert "camera=()" in response["Permissions-Policy"]
+
+
+def test_swagger_is_exempt_from_csp(client):
+    response = client.get("/api/docs/")
+    assert "Content-Security-Policy" not in response
