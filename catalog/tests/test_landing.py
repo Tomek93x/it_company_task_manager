@@ -55,3 +55,11 @@ def test_login_page_offers_demo_and_skips_when_signed_in(client, worker):
     assert "Wypróbuj demo" in client.get(reverse("login")).content.decode()
     client.force_login(worker)
     assert client.get(reverse("login")).status_code == 302
+
+
+def test_page_title_joins_the_page_name_and_the_app_name(client_logged):
+    dashboard = client_logged.get(reverse("home")).content.decode()
+    assert "<title>Dashboard · Task Manager</title>" in dashboard
+    client_logged.logout()
+    login = client_logged.get(reverse("login")).content.decode()
+    assert "<title>Log in · Task Manager</title>" in login

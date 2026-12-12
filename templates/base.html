@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{% block title %}{% endblock %}{% if self.title %} · {% endif %}Task Manager</title>
+  <title>{% block full_title %}{% block title %}{% endblock %} · Task Manager{% endblock %}</title>
   <meta name="description" content="{% block description %}Task manager for an IT company: projects, teams, a Kanban board, notifications and a REST API.{% endblock %}">
   <meta name="csrf-token" content="{{ csrf_token }}">
   <meta name="theme-color" content="#4f46e5">
