@@ -6,7 +6,8 @@ from django.views.generic import RedirectView
 from catalog import views
 
 urlpatterns = [
-    path("", views.HomeView.as_view(), name="home"),
+    path("", views.home, name="home"),
+    path("demo/", views.demo_login, name="demo_login"),
     # Kanban board
     path("board/", views.BoardView.as_view(), name="board"),
     path("board/move/", views.BoardMoveView.as_view(), name="board_move"),

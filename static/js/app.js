@@ -96,3 +96,13 @@
     toast("No connection to the server.", "error");
   });
 })();
+
+// Demo button: show progress while the first visit loads the demo company.
+document.addEventListener("submit", function (event) {
+  var form = event.target.closest("[data-demo-form]");
+  if (!form) return;
+  var button = form.querySelector("button");
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  button.querySelector("span").textContent = button.dataset.loadingText;
+});

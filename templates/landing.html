@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load icons static %}
+{% block title %}Task manager for IT teams{% endblock %}
+{% block body %}
+<div class="relative overflow-hidden">
+  <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[40rem] bg-[radial-gradient(ellipse_at_top,var(--color-brand-100),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--color-brand-900)_55%,transparent),transparent_65%)]"></div>
+
+  <header class="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
+    <a href="/" class="flex items-center gap-2.5 font-semibold">
+      <span class="flex size-8 items-center justify-center rounded-xl bg-brand-600 text-white shadow-lg shadow-brand-600/30">{% icon "check" "size-4" %}</span> Task Manager
+    </a>
+    <nav class="flex items-center gap-1 sm:gap-2">
+      <a href="#features" class="btn btn-ghost hidden sm:inline-flex">Features</a>
+      <a href="{% url 'swagger-ui' %}" class="btn btn-ghost hidden sm:inline-flex">API docs</a>
+      <button type="button" class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Toggle dark mode"><span class="dark:hidden">{% icon "moon" "size-5" %}</span><span class="hidden dark:inline">{% icon "sun" "size-5" %}</span></button>
+      <a href="{% url 'login' %}" class="btn btn-secondary">Log in</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="mx-auto max-w-6xl px-4 pt-10 pb-16 text-center sm:px-6 sm:pt-16">
+      <p class="mx-auto inline-flex animate-fade-in items-center gap-2 rounded-full border border-brand-200 bg-white/70 px-3 py-1 text-xs font-medium text-brand-700 backdrop-blur dark:border-brand-500/30 dark:bg-zinc-900/60 dark:text-brand-300">
+        {% icon "sparkles" "size-3.5" %} Portfolio project · Django, HTMX, Celery, REST API
+      </p>
+      <h1 class="mx-auto mt-6 max-w-3xl animate-slide-up text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+        Plan, assign and ship work <span class="bg-gradient-to-r from-brand-600 to-sky-500 bg-clip-text text-transparent">without the chaos</span>
+      </h1>
+      <p class="mx-auto mt-5 max-w-2xl animate-slide-up text-lg text-zinc-600 [animation-delay:80ms] dark:text-zinc-400">
+        A task manager for an IT company: projects and teams, a drag-and-drop Kanban board, deadlines and priorities,
+        comments and attachments, a dashboard, notifications and a documented REST API.
+      </p>
+      <div class="mt-8 flex animate-slide-up flex-col items-center justify-center gap-3 [animation-delay:160ms] sm:flex-row">
+        {% if demo %}{% include "components/demo_button.html" with size="btn-lg" %}{% endif %}
+        <a href="https://github.com/Tomek93x/it_company_task_manager" class="btn btn-secondary btn-lg" rel="noopener">{% icon "code" "size-4" %} Source on GitHub</a>
+      </div>
+      {% if demo %}<p class="mt-3 text-sm text-zinc-500">No sign-up: you join as <b class="font-medium text-zinc-700 dark:text-zinc-300">Alex Morgan, team lead</b>. Demo data resets every night.</p>{% endif %}
+
+      {# A small, static preview of the board – no screenshot needed. #}
+      <div class="relative mx-auto mt-14 max-w-5xl animate-slide-up [animation-delay:240ms]" aria-hidden="true">
+        <div class="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-b from-brand-500/20 to-transparent blur-2xl"></div>
+        <div class="overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
+          <div class="flex items-center gap-1.5 border-b border-zinc-100 px-4 py-3 dark:border-zinc-800">
+            <span class="size-2.5 rounded-full bg-red-400"></span><span class="size-2.5 rounded-full bg-amber-400"></span><span class="size-2.5 rounded-full bg-emerald-400"></span>
+            <span class="ml-3 truncate rounded-md bg-zinc-100 px-3 py-0.5 text-xs text-zinc-500 dark:bg-zinc-800">tasks.tomaszherman.eu/board/</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 bg-zinc-50 p-4 sm:grid-cols-4 dark:bg-zinc-950/60">
+            {% include "components/landing_column.html" with title="To do" dot="todo" a="Checkout redesign" b="Push notifications" pa="High" pb="Normal" %}
+            {% include "components/landing_column.html" with title="In progress" dot="in_progress" a="Payments API v2" b="Dark mode for iOS" pa="Urgent" pb="High" %}
+            <div class="hidden sm:block">{% include "components/landing_column.html" with title="Review" dot="review" a="Search indexing" b="Release notes" pa="Normal" pb="Low" %}</div>
+            <div class="hidden sm:block">{% include "components/landing_column.html" with title="Done" dot="done" a="SSO login" b="CI on GitHub" pa="High" pb="Normal" done=True %}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-y border-zinc-200 bg-white/60 dark:border-zinc-800 dark:bg-zinc-900/40">
+      <dl class="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 text-center sm:grid-cols-4 sm:px-6">
+        <div><dt class="text-sm text-zinc-500">Tasks</dt><dd class="text-3xl font-semibold tabular-nums">{{ stats.tasks }}</dd></div>
+        <div><dt class="text-sm text-zinc-500">Projects</dt><dd class="text-3xl font-semibold tabular-nums">{{ stats.projects }}</dd></div>
+        <div><dt class="text-sm text-zinc-500">Teams</dt><dd class="text-3xl font-semibold tabular-nums">{{ stats.teams }}</dd></div>
+        <div><dt class="text-sm text-zinc-500">People</dt><dd class="text-3xl font-semibold tabular-nums">{{ stats.people }}</dd></div>
+      </dl>
+    </section>
+
+    <section id="features" class="mx-auto max-w-6xl scroll-mt-8 px-4 py-20 sm:px-6">
+      <h2 class="text-center text-3xl font-semibold tracking-tight">Everything a delivery team needs</h2>
+      <p class="mx-auto mt-3 max-w-xl text-center text-zinc-600 dark:text-zinc-400">Built like a real product: tested, permission-aware and fast on a phone.</p>
+      <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {% for icon_name, title, text in features %}
+        <div class="card p-6 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+          <span class="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300">{% icon icon_name "size-5" %}</span>
+          <h3 class="mt-4 font-semibold">{{ title }}</h3>
+          <p class="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">{{ text }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+      <div class="card overflow-hidden p-8 text-center sm:p-12">
+        <h2 class="text-2xl font-semibold tracking-tight">Under the hood</h2>
+        <ul class="mt-6 flex flex-wrap justify-center gap-2">
+          {% for item in stack %}<li class="rounded-full border border-zinc-200 px-3 py-1 text-sm text-zinc-700 dark:border-zinc-700 dark:text-zinc-300">{{ item }}</li>{% endfor %}
+        </ul>
+        <p class="mx-auto mt-6 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
+          Server-rendered pages enhanced with HTMX, background jobs in Celery, 95%+ test coverage with query-count tests,
+          a non-root container on a read-only filesystem, deployed with Helm.
+        </p>
+        {% if demo %}<div class="mt-8 flex justify-center">{% include "components/demo_button.html" with size="btn-lg" %}</div>{% endif %}
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-zinc-200 py-8 text-center text-sm text-zinc-500 dark:border-zinc-800">
+    Task Manager · a portfolio project by Tomasz Herman ·
+    <a href="https://github.com/Tomek93x/it_company_task_manager" class="hover:underline">GitHub</a> ·
+    <a href="{% url 'swagger-ui' %}" class="hover:underline">API</a>
+  </footer>
+</div>
+{% endblock %}

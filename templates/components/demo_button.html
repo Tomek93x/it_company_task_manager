@@ -1,0 +1,7 @@
+{% load icons %}
+<form method="post" action="{% url 'demo_login' %}" data-demo-form>
+  {% csrf_token %}
+  <button type="submit" class="btn btn-primary group {{ size|default:'' }} {% if block %}w-full{% endif %}" data-loading-text="Preparing the demo…">
+    {% icon "play" "size-4 transition-transform group-hover:translate-x-0.5" %} <span>Wypróbuj demo</span>
+  </button>
+</form>

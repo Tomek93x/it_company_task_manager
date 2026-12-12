@@ -1,5 +1,6 @@
 from catalog.views.board import BoardMoveView, BoardView
 from catalog.views.home import HomeView
+from catalog.views.landing import demo_login, home
 from catalog.views.people import (
     AddLabelView,
     AddPositionView,
@@ -62,5 +63,7 @@ __all__ = [
     "WorkerDetailView",
     "WorkerListView",
     "WorkerUpdateView",
+    "demo_login",
+    "home",
     "legacy_task_list",
 ]
