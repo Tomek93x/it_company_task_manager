@@ -7,7 +7,6 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 # Tailwind scans templates and Python files for class names.
 COPY static ./static
-COPY --from=assets /src/static/css/app.css ./static/css/app.css
 COPY templates ./templates
 COPY catalog ./catalog
 COPY core ./core
@@ -54,7 +53,9 @@ COPY --from=assets /src/static/css/app.css ./static/css/app.css
 
 # Static files are part of the image (WhiteNoise serves them); the key is
 # only needed to import the settings.
-RUN DJANGO_SECRET_KEY=collectstatic-only python manage.py collectstatic --noinput -v0 \
+# static/src is Tailwind input (already built into css/app.css), not a static file.
+RUN rm -rf static/src \
+    && DJANGO_SECRET_KEY=collectstatic-only python manage.py collectstatic --noinput -v0 \
     && mkdir -p /vol/media \
     && chown -R app:app /vol/media
 

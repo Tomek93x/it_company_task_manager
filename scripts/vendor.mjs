@@ -1,6 +1,6 @@
 // Copy the browser libraries from node_modules to static/vendor (committed),
 // so the app runs without a CDN and without Node at runtime.
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const files = {
   "htmx.org/dist/htmx.min.js": "htmx.min.js",
@@ -13,6 +13,13 @@ const files = {
 
 mkdirSync("static/vendor", { recursive: true });
 for (const [source, target] of Object.entries(files)) {
-  copyFileSync(`node_modules/${source}`, `static/vendor/${target}`);
+  const dest = `static/vendor/${target}`;
+  if (target.endsWith(".js")) {
+    // Source maps are not shipped; a dangling reference breaks collectstatic's manifest.
+    const code = readFileSync(`node_modules/${source}`, "utf8");
+    writeFileSync(dest, code.replace(/\n?\/\/# sourceMappingURL=\S+\s*$/, "\n"));
+  } else {
+    copyFileSync(`node_modules/${source}`, dest);
+  }
   console.log(`static/vendor/${target}`);
 }
